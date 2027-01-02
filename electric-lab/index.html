@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14483d">
+<meta name="description" content="발전소, 변압기, 차단기를 계산해서 연결하는 전기 퍼즐 게임">
+<title>반짝 전력 공작소</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314483d'/%3E%3Cpath d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23ffd028'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <button id="btn-home" class="btn quiet" hidden>← 단계 고르기</button>
+  <strong id="top-title">반짝 전력 공작소</strong>
+  <button id="btn-sound" class="btn quiet" aria-pressed="true">소리 켜짐</button>
+</header>
+
+<main id="home" class="home">
+  <section class="intro">
+    <h1>반짝 전력 공작소</h1>
+    <p>발전소부터 우리 집까지, 계산하고 연결해서 불을 켜 보세요.</p>
+    <button id="btn-continue" class="btn go">시작하기</button>
+  </section>
+  <ol id="level-list" class="levels" aria-label="단계"></ol>
+  <section class="extras">
+    <button id="btn-lab" class="extra"><b>자유 실험실</b><span>부품을 마음대로 놓고 실험해요</span></button>
+    <div class="extra soon"><b>2탄 전자</b><span>LED, 저항, 스위치, 콘덴서 · 곧 출시</span></div>
+  </section>
+  <p class="safety"><b>게임에서만 해요!</b> 진짜 콘센트, 전선, 분전반은 위험해요. 절대 혼자 만지지 말고 꼭 어른에게 말해 주세요.</p>
+  <button id="btn-reset" class="btn quiet small">기록 지우기</button>
+</main>
+
+<main id="game" class="game" hidden>
+  <section class="mission">
+    <h2 id="lv-name"></h2>
+    <p id="lv-story"></p>
+  </section>
+  <div id="lab-parts" class="lab-parts" hidden></div>
+  <section class="board-wrap">
+    <div class="tools">
+      <div id="gauges" class="gauges" role="radiogroup" aria-label="전선 굵기"></div>
+      <button id="btn-clear" class="btn quiet small">처음부터</button>
+    </div>
+    <svg id="board" role="group" aria-label="설계판"></svg>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+  <aside id="notes" class="notes"></aside>
+  <div class="actions">
+    <button id="btn-hint" class="btn">힌트</button>
+    <button id="btn-power" class="btn go">전원 켜기</button>
+  </div>
+</main>
+
+<dialog id="dlg"><div id="dlg-body"></div></dialog>
+
+<noscript>이 게임은 자바스크립트를 켜야 할 수 있어요.</noscript>
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
