@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2d45">
+  <meta name="description" content="조선 실록 한자 수사대 — 중3 한국사와 중등 필수 한자를 한자 단서 수사·연표 수사·사자성어 대결·오답 수첩으로 익히는 학습 웹게임">
+  <title>조선 실록 한자 수사대 · 중3 한자·역사 추리 학습</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    /* JS 오류 수집기 — 검증용 (window.__errors) */
+    window.__errors = [];
+    window.addEventListener('error', function (e) {
+      try { window.__errors.push(String(e.message || (e.error && e.error.message) || e)); } catch (_) {}
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      try { window.__errors.push('unhandledrejection: ' + String((e.reason && e.reason.message) || e.reason)); } catch (_) {}
+    });
+    (function () {
+      var orig = console.error;
+      console.error = function () {
+        try { window.__errors.push(Array.prototype.slice.call(arguments).map(String).join(' ')); } catch (_) {}
+        return orig.apply(console, arguments);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <div id="app">
+    <!-- ───────────── 상단 바 ───────────── -->
+    <header class="topbar">
+      <button id="brand-btn" class="brand" type="button" aria-label="홈으로">
+        <span class="seal" aria-hidden="true">史</span>
+        <span class="brand-text">
+          <strong>조선 실록 한자 수사대</strong>
+          <small>한자 × 한국사 추리 학습</small>
+        </span>
+      </button>
+      <div class="top-actions">
+        <button id="sound-btn" class="icon-btn" type="button" aria-label="효과음 켜기 또는 끄기" title="효과음">🔔</button>
+        <button id="report-btn" class="report-btn" type="button">📊 부모님 리포트</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ───────────── 홈 ───────────── -->
+      <section id="screen-home" class="screen active" aria-label="홈">
+        <div class="hero card">
+          <div class="hero-copy">
+            <p class="eyebrow">조선왕조실록에 숨은 한자 단서를 추적하라</p>
+            <h1 class="hero-title">조선 실록<br><span>한자 수사대</span></h1>
+            <p class="hero-desc">중3 한국사 × 중등 필수 한자. 역사 속 한자 단서를 읽고, 연표를 세우고, 사자성어와 헷갈리는 한자를 가려내는 추리 학습 게임이에요.</p>
+            <div class="hero-badges">
+              <span id="badge-streak" class="pill pill-fire">🔥 연속 0일</span>
+              <span id="badge-stars" class="pill pill-gold">⭐ 별 0개</span>
+              <span id="badge-level" class="pill pill-navy">Lv.1 수사 견습생</span>
+            </div>
+            <div class="level-wrap">
+              <div class="level-track" role="progressbar" aria-label="레벨 진행도"><div id="level-fill" class="level-fill"></div></div>
+              <p id="level-note" class="level-note">다음 레벨까지 별 5개</p>
+            </div>
+          </div>
+          <aside class="hero-side" aria-label="오늘의 기록">
+            <div class="brush-ring" aria-hidden="true"><span>實錄</span></div>
+            <div class="today-box">
+              <span class="today-label">오늘의 수사 기록</span>
+              <strong id="hero-today">아직 기록이 없어요</strong>
+              <small id="hero-today-sub">첫 단서를 찾아볼까요?</small>
+            </div>
+          </aside>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title">수사 모드 선택</h2>
+          <p class="section-sub">네 가지 수사로 한국사와 한자를 함께 익혀요</p>
+        </div>
+
+        <div class="mode-grid">
+          <button class="mode-card mode-clue" data-mode="clue" type="button">
+            <span class="mode-icon" aria-hidden="true">🕵️</span>
+            <span class="mode-body">
+              <span class="mode-name">한자 단서 수사</span>
+              <span class="mode-desc">壬辰倭亂, 訓民正音… 한자어의 뜻·음·시대·역사 사실을 캐내는 객관식 수사</span>
+              <span class="mode-meta" id="meta-clue">44개 단서 · 회당 10문제</span>
+            </span>
+            <span class="mode-go" aria-hidden="true">수사 시작 →</span>
+          </button>
+
+          <button class="mode-card mode-timeline" data-mode="timeline" type="button">
+            <span class="mode-icon" aria-hidden="true">📜</span>
+            <span class="mode-body">
+              <span class="mode-name">연표 수사</span>
+              <span class="mode-desc">흩어진 역사 사건 카드 4장을 시대순으로 줄 세워 실록의 시간을 바로잡아요</span>
+              <span class="mode-meta" id="meta-timeline">12개 세트 · 회당 6라운드</span>
+            </span>
+            <span class="mode-go" aria-hidden="true">수사 시작 →</span>
+          </button>
+
+          <button class="mode-card mode-idiom" data-mode="idiom" type="button">
+            <span class="mode-icon" aria-hidden="true">⚔️</span>
+            <span class="mode-body">
+              <span class="mode-name">사자성어·유사한자 대결</span>
+              <span class="mode-desc">사자성어의 뜻과 바른 표기, 헷갈리는 한자 짝(己·已·巳)을 가려내는 대결</span>
+              <span class="mode-meta" id="meta-idiom">28개 성어 + 19개 유사한자 · 회당 10문제</span>
+            </span>
+            <span class="mode-go" aria-hidden="true">대결 시작 →</span>
+          </button>
+
+          <button class="mode-card mode-notebook" data-mode="notebook" type="button">
+            <span class="mode-icon" aria-hidden="true">❌</span>
+            <span class="mode-body">
+              <span class="mode-name">오답 수사 수첩</span>
+              <span class="mode-desc">틀린 문제만 모아 다시 풀기! 맞히면 수첩에서 졸업 도장이 찍혀요</span>
+              <span class="mode-meta" id="meta-notebook">남은 오답 0개</span>
+            </span>
+            <span class="mode-go" aria-hidden="true">수첩 열기 →</span>
+          </button>
+        </div>
+
+        <div class="home-note card-soft">
+          <p>📌 학습 기록은 이 기기의 브라우저에만 저장돼요. 상단 <b>📊 부모님 리포트</b>에서 오늘·최근 7일 기록과 정답률, 자주 틀린 문제를 확인하고 카톡·메일로 보낼 수 있어요.</p>
+        </div>
+      </section>
+
+      <!-- ───────────── 플레이 ───────────── -->
+      <section id="screen-play" class="screen" aria-label="수사 진행">
+        <div class="play-head">
+          <button id="play-back" class="ghost-btn" type="button">← 홈</button>
+          <div class="play-title"><span id="play-mode-icon" aria-hidden="true">🕵️</span> <span id="play-mode-name">한자 단서 수사</span></div>
+          <div class="play-meta"><span id="play-progress-text">1 / 10</span></div>
+        </div>
+        <div class="progress-track" aria-hidden="true"><div id="play-progress-fill" class="progress-fill"></div></div>
+        <div class="play-stats">
+          <span id="play-combo" class="stat-chip">🔥 연속 0</span>
+          <span id="play-stars" class="stat-chip">⭐ +0</span>
+        </div>
+        <div id="question-area"></div>
+      </section>
+
+      <!-- ───────────── 결과 ───────────── -->
+      <section id="screen-result" class="screen" aria-label="수사 결과">
+        <div id="result-area"></div>
+      </section>
+
+      <!-- ───────────── 오답 수첩 ───────────── -->
+      <section id="screen-notebook" class="screen" aria-label="오답 수사 수첩">
+        <div class="play-head">
+          <button id="notebook-back" class="ghost-btn" type="button">← 홈</button>
+          <div class="play-title">❌ 오답 수사 수첩</div>
+          <div class="play-meta"><span id="notebook-count">0개</span></div>
+        </div>
+        <div class="notebook-hero card">
+          <div>
+            <h2>틀린 단서를 다시 추적하자</h2>
+            <p>틀린 문제는 자동으로 여기에 모여요. 다시 풀어 맞히면 <b>졸업 🎓</b> 도장이 찍히고 수첩에서 사라집니다.</p>
+          </div>
+          <div class="nb-actions">
+            <button id="notebook-start" class="btn primary big" type="button">다시 풀기</button>
+            <span class="nb-grad">지금까지 졸업 <b id="notebook-graduated">0</b>문제</span>
+          </div>
+        </div>
+        <ul id="notebook-list" class="nb-list"></ul>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <span>조선 실록 한자 수사대</span> · 중학교 한국사·한자 학습용 · 기록은 이 기기에만 저장됩니다
+    </footer>
+  </div>
+
+  <!-- ───────────── 📊 부모님 리포트 모달 ───────────── -->
+  <div id="report-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="report"></div>
+    <div class="modal-card report-card" role="dialog" aria-modal="true" aria-labelledby="report-title">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">학부모님을 위한 학습 기록</p>
+          <h2 id="report-title">📊 부모님 리포트</h2>
+        </div>
+        <button id="report-close" class="modal-close" type="button" aria-label="리포트 닫기">✕</button>
+      </div>
+
+      <div id="report-body" class="modal-body"></div>
+
+      <div class="share-box">
+        <div class="box-head">
+          <label for="share-text">카톡·문자로 보낼 요약</label>
+          <button id="copy-btn" class="btn primary" type="button">📋 카톡 공유용 복사</button>
+        </div>
+        <textarea id="share-text" rows="8" readonly aria-label="공유용 요약 텍스트"></textarea>
+      </div>
+
+      <div class="mail-box">
+        <label for="parent-email">받는 부모님 이메일</label>
+        <div class="mail-row">
+          <input id="parent-email" type="email" inputmode="email" autocomplete="off" placeholder="parent@example.com" aria-label="받는 부모님 이메일">
+          <button id="mail-btn" class="btn gold" type="button">📧 메일로 보내기</button>
+        </div>
+        <p id="mail-msg" class="mail-msg" role="status" aria-live="polite"></p>
+        <p class="mail-note">입력한 주소는 이 기기에만 저장되며, 메일 앱(Outlook·Gmail 등)의 새 메일 창이 열립니다.</p>
+      </div>
+
+      <div class="modal-foot">
+        <button id="save-json-btn" class="btn" type="button">💾 기록 저장(JSON)</button>
+        <button id="reset-btn" class="btn danger-ghost" type="button">초기화</button>
+        <button id="report-close-2" class="btn primary" type="button">닫기</button>
+      </div>
+      <a id="mail-link" href="#" hidden aria-hidden="true" tabindex="-1">메일 앱 열기</a>
+    </div>
+  </div>
+
+  <!-- ───────────── 초기화 확인 모달 ───────────── -->
+  <div id="confirm-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close="confirm"></div>
+    <div class="modal-card confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">정말 초기화할까요?</h2>
+      <p>학습 기록, 별, 레벨, 오답 수첩이 모두 지워져요. 이 작업은 되돌릴 수 없어요. (받는 이메일 주소는 유지됩니다.)</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="btn ghost" type="button">취소</button>
+        <button id="confirm-ok" class="btn danger" type="button">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

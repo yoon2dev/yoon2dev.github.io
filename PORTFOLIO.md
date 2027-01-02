@@ -13,6 +13,8 @@
 | 반짝 전력 공작소 | 변압기·차단기·전선을 계산해서 연결하고 마을에 불을 켜는 전기 퍼즐 · 6단계와 자유 실험실 | <https://yoon2dev.github.io/electric-lab/> |
 | 반짝 전자 공작소 (2탄) | LED 극성·보호 저항·콘덴서·자동 가로등 6단계 + 플로팅 공학용 계산기 (웹 무료) | <https://yoon2dev.github.io/electronic-lab/> |
 | 순천대 산책 (비공식) | 순천대 캠퍼스를 3D로 걷는 온라인 산책 · 명소 도장 12곳, 계절과 낮·밤 바꾸기 | <https://yoon2dev.github.io/suncheon-walk/> |
+| 조선 실록 한자 수사대 | 조선왕조실록의 한자 단서를 추적하는 중3 한국사 × 중등 필수 한자 추리 학습 · 한자 단서 수사·연표 수사·사자성어·유사한자 대결·오답 수첩·부모님 리포트 | <https://yoon2dev.github.io/hanja-history/> |
+| 5학년 탐험대! | 분수·한국사·과학·영단어를 모험처럼 배우는 초5 종합 공부 웹게임 · 분수 숲·시간 여행·실험실·영단어 섬 4과목과 스티커 도감·부모님 리포트 | <https://yoon2dev.github.io/grade5-explorer/> |
 | Crater Kings (크레이터 킹즈) | 귀여운 탱크로 각도·파워·바람을 계산하는 턴제 포격 대전 · 웹/Android/PC 무료 (itch.io) | <https://yun2ne.itch.io/crater-kings> |
 | 우리그림 웹판 | 그림을 올려 갤러리에 쌓고 이어 그리며 그린 순서를 다시 보는 웹페이지 | <https://yun2.web.app> |
 | 우리그림 소개 · 개인정보 방침 | 우리그림 앱 소개와 개인정보처리방침 | <https://yoon2dev.github.io/uri-drawing/> |
