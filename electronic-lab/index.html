@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14483d">
+<meta name="description" content="LED, 저항, 콘덴서, 조도 센서로 회로를 만들며 배우는 초등 전자 퍼즐 게임">
+<title>반짝 전자 공작소 — 2탄 전자 웹게임</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314483d'/%3E%3Ccircle cx='16' cy='13' r='7' fill='%23ffd028'/%3E%3Crect x='11' y='20' width='10' height='4' rx='1.5' fill='%23dfe9e6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  /* 테스트용 오류 수집기: JS 오류 0건 검증에 사용 */
+  window.__errors = [];
+  window.addEventListener('error', function (e) {
+    window.__errors.push(String(e.message || e.error || e));
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__errors.push('unhandledrejection: ' + String(e.reason));
+  });
+</script>
+</head>
+<body>
+
+<header class="top">
+  <button id="btn-home" class="btn quiet top-btn" type="button" hidden>← 단계 고르기</button>
+  <strong id="top-title">2탄 전자</strong>
+  <div class="top-right">
+    <a id="link-top-s1" class="btn quiet top-btn top-link" href="../electric-lab/">⚡ 1탄</a>
+    <button id="btn-sound" class="btn quiet top-btn" type="button" aria-pressed="true">소리 켜짐</button>
+  </div>
+</header>
+
+<!-- ================= HOME ================= -->
+<main id="home" class="home">
+  <section class="intro">
+    <span class="kicker">초5 전자 탐험 · 2탄</span>
+    <h1>반짝 전자 공작소</h1>
+    <p>LED, 저항, 콘덴서, 센서를 연결해서 불을 켜고 알람을 울려 보세요!</p>
+    <button id="btn-continue" class="btn go" type="button">시작하기</button>
+  </section>
+
+  <ol id="level-list" class="levels" aria-label="단계"></ol>
+
+  <section class="extras">
+    <button id="btn-lab" class="extra" type="button"><b>🧪 자유 실험실</b><span>LED·저항을 바꿔 전류를 실시간으로 계산해요</span></button>
+    <a class="extra extra-link" href="../electric-lab/"><b>⚡ 1탄 전기</b><span>반짝 전력 공작소로 돌아가기</span></a>
+  </section>
+
+  <p class="safety"><b>게임에서만 해요!</b> 진짜 건전지·LED·회로 실험은 어른과 함께, 물기 없는 손으로 해요. 콘센트나 충전기, 전자제품 안을 혼자 열어 보면 위험해요.</p>
+  <button id="btn-reset" class="btn quiet small" type="button">기록 지우기</button>
+</main>
+
+<!-- ================= GAME ================= -->
+<main id="game" class="game" hidden>
+  <section class="mission">
+    <div class="mission-top">
+      <span id="lv-chip" class="lv-chip">Lv.1</span>
+      <h2 id="lv-name"></h2>
+    </div>
+    <p id="lv-story"></p>
+  </section>
+
+  <section class="board-wrap">
+    <div class="tools">
+      <div id="tool-extra" class="tool-extra"></div>
+      <button id="btn-clear" class="btn quiet small on-mat" type="button">처음부터</button>
+    </div>
+    <svg id="board" viewBox="0 0 760 460" role="group" aria-label="전자 회로 기판"></svg>
+    <p id="msg" class="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <aside class="notes">
+    <h3>🧰 부품함</h3>
+    <p class="how">부품을 누르고 → 기판의 자리를 누르세요. 놓인 부품을 다시 누르면 부품함으로 돌아와요.</p>
+    <div id="tray" class="tray"></div>
+
+    <details class="formula" open>
+      <summary>📐 공식 쉽게 보기</summary>
+      <div class="formula-body">
+        <div class="fx-line"><span class="fx-big">V = I × R</span> <span class="fx-sub">(옴의 법칙)</span></div>
+        <div class="fx-line"><span class="fx-big">저항 = (전원V − LED전압) ÷ 목표전류</span></div>
+        <div class="fx-line">전류 I(mA) = 남는 전압(V) ÷ 저항(Ω) × 1000</div>
+        <div class="fx-line">전력 P(W) = V × I</div>
+        <div class="fx-note">LED는 긴 다리(+) → 짧은 다리(−) 방향으로만 전류가 흘러요.<br>LED 밝기: 6~35mA · 9V·330Ω → (9−2)V ÷ 330Ω ≈ 21mA</div>
+      </div>
+    </details>
+  </aside>
+
+  <div class="actions">
+    <button id="btn-switch" class="btn switch" type="button" aria-pressed="false">🔘 스위치 : 꺼짐</button>
+    <button id="btn-hint" class="btn" type="button">💡 힌트</button>
+    <button id="btn-power" class="btn go" type="button">⚡ 전원 켜기</button>
+  </div>
+</main>
+
+<!-- ================= SANDBOX (자유 실험실) ================= -->
+<main id="lab" class="lab" hidden>
+  <section class="mission">
+    <div class="mission-top">
+      <span class="lv-chip">자유</span>
+      <h2>🧪 자유 실험실 — LED 저항 계산기</h2>
+    </div>
+    <p>전원 전압 · LED 색 · 저항을 골라 전류를 실시간으로 계산하고, LED가 어떻게 빛나는지 기판에서 확인해 보세요!</p>
+  </section>
+
+  <div class="lab-layout">
+    <section class="board-wrap">
+      <div class="tools">
+        <div class="tool-extra"><span class="mat-label">PCB 브레드보드</span></div>
+        <button id="btn-sb-clear" class="btn quiet small on-mat" type="button">기본값으로</button>
+      </div>
+      <svg id="sbBoard" viewBox="0 0 760 360" role="img" aria-label="자유 실험실 기판"></svg>
+      <p id="sbMsg" class="msg good" role="status" aria-live="polite"></p>
+    </section>
+
+    <aside class="notes sb-controls">
+      <h3>① 전원 전압</h3>
+      <div id="sbVoltRow" class="pill-row" role="group" aria-label="전원 전압"></div>
+      <h3>② LED 색 (LED 전압)</h3>
+      <div id="sbColorRow" class="pill-row" role="group" aria-label="LED 색"></div>
+      <h3>③ 저항 고르기</h3>
+      <div id="sbResRow" class="pill-row" role="group" aria-label="저항"></div>
+
+      <div class="calc-board">
+        <div class="calc-row"><span>남는 전압 = 전원V − LED전압</span><b id="sbRemain">7 V</b></div>
+        <div class="calc-row"><span>전류 = 남는 전압 ÷ 저항</span><b id="sbCurrent">21.2 mA</b></div>
+        <div class="calc-row"><span>저항이 받는 전력</span><b id="sbPower">148 mW</b></div>
+        <div class="calc-row"><span>LED 상태</span><b id="sbStatus">✨ 선명하게 반짝!</b></div>
+      </div>
+      <div id="sbFormula" class="sb-formula">(9V − 2V) ÷ 330Ω = 21.2mA</div>
+
+      <h3>🎯 목표 전류로 저항 계산하기</h3>
+      <label class="slider-label" for="sbTarget">목표 전류 <b id="sbTargetVal">15 mA</b></label>
+      <input id="sbTarget" class="range" type="range" min="5" max="30" step="1" value="15">
+      <div class="calc-board">
+        <div class="calc-row"><span>필요한 저항 = 남는 전압 ÷ 목표 전류</span><b id="sbNeedR">467 Ω</b></div>
+        <div class="calc-row"><span>가까운 표준 저항</span><b id="sbPickR">470Ω</b></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= 클리어 창 ================= -->
+<dialog id="dlg" aria-labelledby="dlg-title"><div id="dlg-body"></div></dialog>
+
+<!-- ================= 플로팅 계산기 ================= -->
+<button id="calcToggle" class="calc-toggle" type="button" aria-expanded="false" aria-controls="calcPanel">🧮 계산기</button>
+<section id="calcPanel" class="calc-panel" hidden aria-label="전기·전자 공학용 계산기">
+  <div class="calc-head" id="calcHead">
+    <strong>🧮 전기·전자 계산기</strong>
+    <button id="calcClose" class="calc-x" type="button" aria-label="계산기 접기">✕</button>
+  </div>
+  <div class="calc-tabs" role="tablist" aria-label="계산기 종류">
+    <button class="calc-tab active" type="button" role="tab" data-ctab="ohm" aria-selected="true">옴·전력</button>
+    <button class="calc-tab" type="button" role="tab" data-ctab="led" aria-selected="false">LED 저항</button>
+    <button class="calc-tab" type="button" role="tab" data-ctab="arith" aria-selected="false">계산기</button>
+  </div>
+
+  <div id="ctab-ohm" class="calc-pane" role="tabpanel">
+    <p class="calc-help">세 칸 중 <b>두 칸만</b> 채우면 나머지와 전력을 자동으로 계산해요!</p>
+    <label class="calc-field"><span>전압 V</span><input id="cV" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 9"><em>V</em></label>
+    <label class="calc-field"><span>전류 I</span><input id="cI" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 20"><em>mA</em></label>
+    <label class="calc-field"><span>저항 R</span><input id="cR" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 330"><em>Ω</em></label>
+    <div class="calc-out" id="cOhmOut" aria-live="polite">값을 입력해 보세요.</div>
+  </div>
+
+  <div id="ctab-led" class="calc-pane" role="tabpanel" hidden>
+    <label class="calc-field"><span>전원 전압</span><input id="cLedV" type="number" inputmode="decimal" min="0" step="any" value="9"><em>V</em></label>
+    <label class="calc-field"><span>LED 전압</span><input id="cLedVf" type="number" inputmode="decimal" min="0" step="any" value="2"><em>V</em></label>
+    <label class="calc-field"><span>목표 전류</span><input id="cLedMa" type="number" inputmode="decimal" min="0" step="any" value="15"><em>mA</em></label>
+    <div class="calc-out" id="cLedOut" aria-live="polite"></div>
+  </div>
+
+  <div id="ctab-arith" class="calc-pane" role="tabpanel" hidden>
+    <div class="calc-screen" id="calcScreen" aria-live="polite">0</div>
+    <div class="calc-keys" id="calcKeys">
+      <button type="button" class="ck fn" data-k="C">C</button>
+      <button type="button" class="ck fn" data-k="back" aria-label="한 글자 지우기">⌫</button>
+      <button type="button" class="ck fn" data-k="(">(</button>
+      <button type="button" class="ck fn" data-k=")">)</button>
+      <button type="button" class="ck" data-k="7">7</button>
+      <button type="button" class="ck" data-k="8">8</button>
+      <button type="button" class="ck" data-k="9">9</button>
+      <button type="button" class="ck op" data-k="/">÷</button>
+      <button type="button" class="ck" data-k="4">4</button>
+      <button type="button" class="ck" data-k="5">5</button>
+      <button type="button" class="ck" data-k="6">6</button>
+      <button type="button" class="ck op" data-k="*">×</button>
+      <button type="button" class="ck" data-k="1">1</button>
+      <button type="button" class="ck" data-k="2">2</button>
+      <button type="button" class="ck" data-k="3">3</button>
+      <button type="button" class="ck op" data-k="-">−</button>
+      <button type="button" class="ck" data-k="0">0</button>
+      <button type="button" class="ck" data-k=".">.</button>
+      <button type="button" class="ck eq" data-k="=">=</button>
+      <button type="button" class="ck op" data-k="+">+</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="alert" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
