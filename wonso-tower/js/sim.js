@@ -40,6 +40,8 @@ export class Sim {
       el: {},
       pose: { x: C.SPAWN_POINT[0], y: 0, z: C.SPAWN_POINT[1], yaw: 0 },
       lastAttack: -9, pushCount: 0, weapon: 'Sword',
+      job: C.JOB_BY_ID[meta.job] ? meta.job : C.START_JOB,
+      pet: meta.pet && C.PET_BY_ID[meta.pet] ? meta.pet : '',
     };
     this.players.set(id, p);
     if (meta.gold != null) p.gold = meta.gold; // 방장이 나가서 이어받을 때
@@ -54,6 +56,9 @@ export class Sim {
     if (meta.name) p.name = String(meta.name).slice(0, 12);
     if (meta.color != null) p.color = meta.color | 0;
     if (meta.hat != null) p.hat = String(meta.hat);
+    if (C.JOB_BY_ID[meta.job]) p.job = meta.job;
+    if (meta.pet === '') p.pet = '';
+    else if (C.PET_BY_ID[meta.pet]) p.pet = meta.pet;
     for (const t of this.towers) if (t.owner === id) { t.ownerName = p.name; this.towersDirty = true; }
   }
   setPose(id, pose) {
@@ -174,7 +179,7 @@ export class Sim {
     for (let ti = 0; ti < open; ti++) {
       const t = this.towers[ti];
       if (!t.kind) continue;
-      t.cooldown -= dt;
+      t.cooldown -= dt * (this.t < (t.hasteUntil || 0) ? 2 : 1);
       if (t.cooldown > 0) continue;
       const def = C.TOWERS[t.kind];
       const range = C.towerRange(def, t.level);
@@ -382,6 +387,7 @@ export class Sim {
     const bonus = C.WAVE_CLEAR_GOLD + w * 3;
     for (const p of this.players.values()) p.gold += bonus;
     this.banner(`웨이브 ${w} 클리어! +${bonus} 금화`);
+    this.emit(['coins', w, C.waveCoins(w)]);
     this.emit(['sfx', 'clear']);
     // 새 타워 자리
     while (this.padGroups < C.EXTRA_PADS.length && w >= C.EXTRA_PADS[this.padGroups].Wave) {
@@ -477,12 +483,117 @@ export class Sim {
     }
     this.stepEnemies(dt);
     this.stepTowers(dt);
+    this.stepPets(dt);
+  }
+
+  // ===== 펫 자동 특기 (원본 src/server/Pets.luau) — 혼자·방장 컴퓨터가 판정 =====
+  stepPets(dt) {
+    if (this.phase !== 'Wave') { for (const p of this.players.values()) p.petCd = 1; return; } // 웨이브 시작 1초 뒤 첫 발동
+    for (const p of this.players.values()) {
+      const pet = p.pet && C.PET_BY_ID[p.pet];
+      if (!pet || !p.pose) continue;
+      if (p.petCd == null) p.petCd = 1;
+      p.petCd -= dt;
+      if (p.petCd > 0) continue;
+      p.petCd = this.petSkill(p, pet) ? pet.Interval : 0.5; // 못 쓰면 0.5초 뒤 다시
+    }
+  }
+  petNearest(px, pz, range) {
+    let best = null, bd = range, bp = null;
+    for (const e of this.enemies) {
+      if (e.dead) continue;
+      const ep = this.enemyPos(e);
+      const d = Math.hypot(ep[0] - px, ep[2] - pz);
+      if (d <= bd) { bd = d; best = e; bp = ep; }
+    }
+    return best ? [best, bp] : null;
+  }
+  petBlast(cx, cz, radius, amount, fire) {
+    for (const e of this.enemies.slice()) {
+      if (e.dead) continue;
+      const ep = this.enemyPos(e);
+      if (Math.hypot(ep[0] - cx, ep[2] - cz) > radius) continue;
+      if (fire) this.burn(e, amount * C.BURN_RATIO, C.BURN_SECONDS);
+      this.damage(e, amount);
+    }
+  }
+  petSkill(p, pet) {
+    const px = p.pose.x, pz = p.pose.z;
+    switch (pet.Id) {
+      case 'Fox':
+      case 'BabyDragon': {
+        const hit = this.petNearest(px, pz, pet.Range);
+        if (!hit) return false;
+        const [x, y, z] = hit[1];
+        this.petBlast(x, z, pet.Radius, pet.Damage, pet.Id === 'Fox');
+        this.emit([pet.Id === 'Fox' ? 'petfire' : 'petflame', r1(x), r1(y), r1(z), pet.Radius]);
+        return true;
+      }
+      case 'Penguin': {
+        const list = this.enemies.filter((e) => {
+          if (e.dead) return false;
+          const ep = this.enemyPos(e);
+          return Math.hypot(ep[0] - px, ep[2] - pz) <= pet.Radius;
+        });
+        if (!list.length) return false;
+        for (const e of list) {
+          this.slow(e, 0.4, 3);
+          this.freeze(e, 1.2);
+          this.damage(e, pet.Damage);
+        }
+        this.emit(['petice', r1(px), 1, r1(pz), pet.Radius]);
+        return true;
+      }
+      case 'Squirrel': {
+        const first = this.petNearest(px, pz, pet.Range);
+        if (!first) return false;
+        const hits = [first];
+        const used = new Set([first[0]]);
+        while (hits.length < 4) {
+          const [, lp] = hits[hits.length - 1];
+          let nb = null, nd = pet.Radius, np = null;
+          for (const e of this.enemies) {
+            if (e.dead || used.has(e)) continue;
+            const ep = this.enemyPos(e);
+            const d = Math.hypot(ep[0] - lp[0], ep[2] - lp[2]);
+            if (d <= nd) { nd = d; nb = e; np = ep; }
+          }
+          if (!nb) break;
+          used.add(nb); hits.push([nb, np]);
+        }
+        let from = [r1(px), 4, r1(pz)];
+        for (const [e, ep] of hits) {
+          const to = [r1(ep[0]), r1(ep[1]), r1(ep[2])];
+          this.emit(['petbolt', ...from, ...to]);
+          this.damage(e, pet.Damage);
+          from = to;
+        }
+        return true;
+      }
+      case 'Hamster':
+        p.gold += 4;
+        this.emit(['petgold', r1(px), 4, r1(pz)]);
+        return true;
+      case 'Rabbit': {
+        const open = C.padsOpen(this.padGroups);
+        let n = 0;
+        for (let ti = 0; ti < open; ti++) {
+          const t = this.towers[ti];
+          if (!t || !t.kind || Math.hypot(t.x - px, t.z - pz) > pet.Range) continue;
+          t.hasteUntil = this.t + 6;
+          this.emit(['petcheer', r1(t.x), 6, r1(t.z)]);
+          n++;
+        }
+        return n > 0;
+      }
+    }
+    return false;
   }
 
   // ===== 보내기용 숫자 묶음 =====
   publicState() {
     const players = {};
-    for (const p of this.players.values()) players[p.id] = { g: p.gold, o: p.orbs, el: p.el, n: p.name, c: p.color, h: p.hat };
+    for (const p of this.players.values()) players[p.id] = { g: p.gold, o: p.orbs, el: p.el, n: p.name, c: p.color, h: p.hat, j: p.job, pt: p.pet };
     const counts = [0, 0, 0, 0, 0];
     for (const i of this.votes.values()) counts[i]++;
     return {

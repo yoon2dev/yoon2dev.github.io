@@ -31,6 +31,7 @@
         <div class="chip gold" id="chip-gold">💰 <b>120</b></div>
         <div class="chip blue" id="chip-orbs">🔮 <b>1</b></div>
         <div class="chip" id="chip-alive">👾 <b>0</b></div>
+        <div class="chip coin" id="chip-coins">🪙 <b>0</b></div>
       </div>
       <div id="timerbar" class="hidden">
         <span id="timer-text">다음 웨이브까지 25초</span>
@@ -39,6 +40,8 @@
       <div id="leftbar">
         <div id="net-chip" class="chip">🏠 혼자 연습</div>
         <button id="btn-invite" class="btn small yellow hidden">🔗 친구 부르기</button>
+        <button id="btn-jobs" class="btn small">🛡️ 직업</button>
+        <button id="btn-pets" class="btn small">🐾 펫</button>
         <button id="btn-look" class="btn small">🎨 꾸미기</button>
         <button id="btn-sound" class="btn small">🔊</button>
         <button id="btn-help" class="btn small">❓</button>
@@ -90,6 +93,7 @@
           <button id="btn-join" class="btn blue">참가</button>
         </div>
         <p id="start-msg" class="msg"></p>
+        <p class="tiny" id="start-coins"></p>
         <p class="tiny">PC: WASD 이동 · Space 점프 · 클릭 공격 &nbsp;|&nbsp; 휴대폰: 왼쪽 조이스틱 · 오른쪽 점프/공격</p>
       </div>
     </div>
@@ -128,6 +132,19 @@
       <div class="field">망토 색 <div id="color-row2" class="swatches"></div></div>
       <div class="field">모자 <div id="hat-row2" class="chips-row"></div></div>
       <button class="btn green close" data-close>다 했어요</button>
+    </div>
+    <div id="panel-jobs" class="panel hidden">
+      <h2>🛡️ 직업 고르기 <small class="tiny" id="jobs-coins"></small></h2>
+      <p class="tiny">웨이브를 깨면 코인(🪙)이 모여요. 코인으로 새 직업을 사서 장착해요.</p>
+      <div id="job-grid" class="grid3"></div>
+      <button class="btn close" data-close>닫기</button>
+    </div>
+    <div id="panel-pets" class="panel hidden">
+      <h2>🐾 펫 고르기 <small class="tiny" id="pets-coins"></small></h2>
+      <p class="tiny">펫은 나를 따라다니며 저절로 도와줘요. 한 번에 한 마리만 데려가요.</p>
+      <div id="pet-grid" class="grid3"></div>
+      <button id="btn-pet-rest" class="btn small">😴 펫 쉬게 하기</button>
+      <button class="btn close" data-close>닫기</button>
     </div>
     <div id="panel-help" class="panel hidden">
       <h2>❓ 어떻게 해요?</h2>

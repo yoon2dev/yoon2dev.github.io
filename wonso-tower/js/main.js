@@ -10,10 +10,12 @@ import { EnemyView } from './enemies.js';
 import { TowerView } from './towers.js';
 import { Controls } from './controls.js';
 import { Fx } from './fx.js';
+import { PetView } from './pets.js';
 import { LocalPlayer, FollowCamera } from './player.js';
 import { Sim } from './sim.js';
 import { Net, cleanCode } from './multiplayer.js';
 import { sfx, toggleMute, isMuted, unlockAudio } from './audio.js';
+import { Save } from './save.js';
 
 const $ = (id) => document.getElementById(id);
 const show = (el, on = true) => { if (typeof el === 'string') el = $(el); if (el) el.classList.toggle('hidden', !on); };
@@ -55,6 +57,7 @@ const world = buildLevel(scene);
 const towerView = new TowerView(scene, world);
 const enemyView = new EnemyView(scene);
 const fx = new Fx(scene, camera);
+const petView = new PetView(scene);
 fx.lowPower = isTouch;
 const player = new LocalPlayer(world);
 const cam = new FollowCamera(camera);
@@ -69,7 +72,7 @@ const hadSavedName = !!look.name;
 const saveLook = () => localStorage.setItem('kt-look', JSON.stringify(look));
 const myName = () => (look.name || '').trim().slice(0, 10) || '기사';
 
-const myKnight = buildKnight({ color: look.color, hat: look.hat, name: myName() });
+let myKnight = buildKnight({ color: look.color, hat: look.hat, name: myName(), job: Save.data.job });
 scene.add(myKnight);
 
 // ===== 게임 상태 =====
@@ -98,6 +101,9 @@ function handleFx(e) {
   switch (e[0]) {
     case 'banner': return showBanner(e[1]);
     case 'sfx': return sfx(e[1]);
+    case 'coins':
+      Save.addCoins(e[2]); updateCoins(); showBanner('🪙 코인 +' + e[2]);
+      return;
     case 'victory':
       lastVictory = e[1];
       if (e[1] > 0) fx.confetti({ x: 0, y: 0, z: 126 });
@@ -186,11 +192,12 @@ function becomeSolo(reason) {
   myId = 'me';
   for (const t of sim.towers) if (t.owner === oldId) t.owner = 'me';
   sim.towersDirty = true;
-  sim.addPlayer('me', { name: myName(), color: look.color, hat: look.hat, gold: me ? me.g : null, orbs: me ? me.o : null, el: me ? me.el : null });
+  sim.addPlayer('me', { name: myName(), color: look.color, hat: look.hat, job: Save.data.job, pet: Save.data.pet, gold: me ? me.g : null, orbs: me ? me.o : null, el: me ? me.el : null });
   for (const id of [...remotes.keys()]) dropRemote(id);
   remotePoses.clear();
   guestEnemies.clear();
   enemyView.clear();
+  petView.clear();
   showBanner((reason || '연결이 끊겼어요') + ' — 혼자 연습으로 계속해요');
   updateNetChip();
   show('btn-invite', false);
@@ -211,6 +218,7 @@ function markLook() {
   for (const id of ['in-name', 'in-name2']) if (document.activeElement !== $(id)) $(id).value = look.name;
 }
 let metaTimer = 0;
+function myMeta() { return { name: myName(), color: look.color, hat: look.hat, job: Save.data.job, pet: Save.data.pet }; }
 function lookChanged(nameOnly) {
   saveLook();
   markLook();
@@ -218,7 +226,7 @@ function lookChanged(nameOnly) {
   setNameTag(myKnight, myName(), look.color);
   clearTimeout(metaTimer);
   metaTimer = setTimeout(() => {
-    const meta = { name: myName(), color: look.color, hat: look.hat };
+    const meta = myMeta();
     if (sim) sim.setMeta(myId, meta);
     else if (net.role === 'guest') net.send({ t: 'meta', meta });
   }, 250);
@@ -243,7 +251,7 @@ async function begin(mode, code) {
   look.name = $('in-name').value.trim().slice(0, 10);
   saveLook();
   setNameTag(myKnight, myName(), look.color);
-  const meta = { name: myName(), color: look.color, hat: look.hat };
+  const meta = myMeta();
   net.close();
   sim = null;
   try {
@@ -298,6 +306,7 @@ function enterGame() {
   applyTowers();
   guestEnemies.clear();
   enemyView.clear();
+  petView.clear();
   for (const id of [...remotes.keys()]) dropRemote(id);
   remotePoses.clear();
   pendingFx = [];
@@ -364,7 +373,7 @@ addEventListener('pointerdown', unlockAudio, { once: false, passive: true });
 addEventListener('keydown', unlockAudio);
 
 // ===== 창 (타워·원소·초대·꾸미기·도움말·승리) =====
-const MODALS = ['panel-tower', 'panel-element', 'panel-invite', 'panel-look', 'panel-help'];
+const MODALS = ['panel-tower', 'panel-element', 'panel-invite', 'panel-look', 'panel-help', 'panel-jobs', 'panel-pets'];
 function openPanel(id) { closePanels(); show(id); show('modal-back'); }
 function closePanels() { for (const id of MODALS) show(id, false); show('modal-back', false); }
 function anyPanelOpen() { return MODALS.some((id) => !$(id).classList.contains('hidden')); }
@@ -372,6 +381,87 @@ $('modal-back').onclick = closePanels;
 document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = closePanels));
 $('btn-help').onclick = () => openPanel('panel-help');
 $('btn-look').onclick = () => { markLook(); openPanel('panel-look'); };
+
+// ===== 코인 · 직업 · 펫 =====
+function updateCoins() {
+  const n = Save.coins();
+  $('chip-coins').querySelector('b').textContent = n;
+  $('jobs-coins').textContent = `🪙 ${n}`;
+  $('pets-coins').textContent = `🪙 ${n}`;
+  $('start-coins').textContent = `🪙 코인 ${n}`;
+}
+// 직업이 바뀌면 내 3D 모형을 다시 그린다 (자리·방향은 그대로)
+function refreshMyKnightLook() {
+  if (myKnight.userData.job === (Save.data.job || C.START_JOB)) return;
+  const k = buildKnight({ color: look.color, hat: look.hat, name: myName(), job: Save.data.job });
+  k.position.copy(myKnight.position);
+  k.rotation.y = myKnight.rotation.y;
+  scene.remove(myKnight);
+  scene.add(k);
+  myKnight = k;
+  setWeapon(myKnight, player.weapon);
+  setNameTag(myKnight, myName(), look.color);
+}
+function shopButton(has, on, cost) {
+  if (on) return '<span class="cost">✔ 장착 중</span>';
+  if (has) return '<span class="cost">장착하기</span>';
+  return `<span class="cost${Save.coins() < cost ? ' off' : ''}">💰 ${cost} 구매</span>`;
+}
+function renderJobs() {
+  $('job-grid').innerHTML = C.JOBS.map((j) => {
+    const has = Save.hasJob(j.Id), on = Save.data.job === j.Id;
+    return `<button type="button" class="tcard${on ? ' on' : ''}" data-id="${j.Id}"><span class="dot" style="background:${hex(j.Color)}"></span>`
+      + `<span class="big">${j.Emoji} ${esc(j.Name)}</span><small>${esc(j.Desc)}</small>${shopButton(has, on, j.Cost)}</button>`;
+  }).join('');
+  updateCoins();
+}
+function renderPets() {
+  $('pet-grid').innerHTML = C.PETS.map((p) => {
+    const has = Save.hasPet(p.Id), on = Save.data.pet === p.Id;
+    return `<button type="button" class="tcard${on ? ' on' : ''}" data-id="${p.Id}"><span class="dot" style="background:${hex(p.Color)}"></span>`
+      + `<span class="big">${p.Emoji} ${esc(p.Name)}</span><small>${esc(p.Desc)} · ${p.Interval}초마다</small>${shopButton(has, on, p.Cost)}</button>`;
+  }).join('');
+  $('btn-pet-rest').classList.toggle('off', !Save.data.pet);
+  updateCoins();
+}
+// 직업·펫이 바뀌면 모두에게 알린다
+function shareMeta() {
+  const meta = myMeta();
+  if (sim) sim.setMeta(myId, meta);
+  else if (net.role === 'guest') net.send({ t: 'meta', meta });
+}
+$('btn-jobs').onclick = () => { renderJobs(); openPanel('panel-jobs'); };
+$('btn-pets').onclick = () => { renderPets(); openPanel('panel-pets'); };
+$('job-grid').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-id]');
+  if (!b) return;
+  const id = b.dataset.id;
+  if (Save.data.job === id) return;
+  if (!Save.hasJob(id)) {
+    if (!Save.buyJob(id)) { showBanner('코인이 부족해요'); return; }
+    showBanner('새 직업을 얻었어요!');
+  }
+  Save.equipJob(id);
+  updateCoins(); renderJobs(); refreshMyKnightLook(); shareMeta();
+});
+$('pet-grid').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-id]');
+  if (!b) return;
+  const id = b.dataset.id;
+  if (Save.data.pet === id) return;
+  if (!Save.hasPet(id)) {
+    if (!Save.buyPet(id)) { showBanner('코인이 부족해요'); return; }
+    showBanner('새 펫을 얻었어요!');
+  }
+  Save.equipPet(id);
+  updateCoins(); renderPets(); shareMeta();
+});
+$('btn-pet-rest').onclick = () => {
+  if (!Save.data.pet) return;
+  Save.restPet();
+  updateCoins(); renderPets(); shareMeta();
+};
+updateCoins();
 $('btn-sound').onclick = () => { unlockAudio(); toggleMute(); $('btn-sound').textContent = isMuted() ? '🔇' : '🔊'; };
 $('btn-sound').textContent = isMuted() ? '🔇' : '🔊';
 $('btn-start-now').onclick = () => sendAct({ a: 'start' });
@@ -414,6 +504,21 @@ $('element-grid').addEventListener('click', (e) => {
 });
 
 // 타워
+// 펫 목록: 나 + 다른 사람 (state.players[id].pt). 장식만 — 특기 판정은 sim.js
+function petList() {
+  const list = [];
+  const ps = state && state.players;
+  if (!ps) return list;
+  const mine = ps[myId] && ps[myId].pt;
+  if (mine) list.push({ id: myId, petId: mine, x: player.pos.x, y: player.pos.y, z: player.pos.z, yaw: player.yaw, moving: player.speed01 > 0.05 });
+  for (const [id, d] of Object.entries(ps)) {
+    if (id === myId || !d || !d.pt) continue;
+    const v = remotePoses.get(id);
+    if (!v) continue;
+    list.push({ id, petId: d.pt, x: v[0], y: v[1], z: v[2], yaw: v[3], moving: (v[5] || 0) > 0.05 });
+  }
+  return list;
+}
 function myData() { return state && state.players ? state.players[myId] : null; }
 function nearPad() {
   if (!state) return -1;
@@ -533,6 +638,7 @@ function updateHud() {
   chipB('chip-gold').textContent = me ? me.g : 0;
   chipB('chip-orbs').textContent = me ? me.o : 0;
   chipB('chip-alive').textContent = state.alive;
+  chipB('chip-coins').textContent = Save.coins();
   const brk = state.phase === 'Break';
   show('timerbar', brk);
   if (brk) $('timer-text').textContent = `다음 웨이브까지 ${Math.max(0, Math.ceil(state.timer))}초`;
@@ -589,11 +695,20 @@ function updateRemotes(dt) {
     if (!meta) continue;
     let r = remotes.get(id);
     if (!r) {
-      const knight = buildKnight({ color: meta.c, hat: meta.h, name: meta.n });
+      const knight = buildKnight({ color: meta.c, hat: meta.h, name: meta.n, job: meta.j || C.START_JOB });
       knight.position.set(pose[0], pose[1], pose[2]);
       scene.add(knight);
       r = { knight, meta: { ...meta } };
       remotes.set(id, r);
+    }
+    if ((r.meta.j || C.START_JOB) !== (meta.j || C.START_JOB)) { // 직업이 바뀌면 다시 만든다
+      const old = r.knight;
+      const knight = buildKnight({ color: meta.c, hat: meta.h, name: meta.n, job: meta.j || C.START_JOB });
+      knight.position.copy(old.position);
+      knight.rotation.y = old.rotation.y;
+      scene.remove(old);
+      scene.add(knight);
+      r.knight = knight; // userData.weapon 이 비어 있어 아래에서 현재 무기를 다시 입힌다
     }
     if (r.meta.c !== meta.c || r.meta.h !== meta.h) setKnightLook(r.knight, { color: meta.c, hat: meta.h });
     if (r.meta.n !== meta.n || r.meta.c !== meta.c) setNameTag(r.knight, meta.n, meta.c);
@@ -709,6 +824,7 @@ function frame(now) {
   }
 
   enemyView.sync(currentEnemies, dt, clock, camera);
+  petView.sync(petList(), dt, clock);
   updateRemotes(dt);
   world.update(dt, clock);
   towerView.update(clock);

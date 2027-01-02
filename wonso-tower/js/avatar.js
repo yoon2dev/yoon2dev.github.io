@@ -30,13 +30,74 @@ function joint(parent, pos) {
   return g;
 }
 
-export function buildKnight({ color = C.KNIGHT_COLORS[0], hat = '', name = '' } = {}) {
-  const root = new THREE.Group(); // 발바닥이 y=0
-  const body = new THREE.Group(); // 통통 걷기·점프 때 살짝 움직이는 몸
-  root.add(body);
-  const parts = {};
+const SKIN = C.rgb(255, 214, 170);
+const WHITE = 0xffffff;
+const BLACK = C.rgb(20, 20, 28);
 
-  // --- 다리 (R15: 다리 길이 2) ---
+// 모든 직업 공통: 큰 귀여운 눈 (흰자 + 검은 동공 + 반짝 점 + 볼터치). z 는 얼굴 앞면
+function cuteEyes(neck, y, z, opts = {}) {
+  const eyes = new THREE.Group();
+  for (const s of [-1, 1]) {
+    if (opts.glow) {
+      add(eyes, 'ball', [0.34, 0.34, 0.08], [s * 0.3, y, z - 0.02], opts.glow, { neon: true, shadow: false });
+      add(eyes, 'ball', [0.1, 0.1, 0.04], [s * 0.3 + 0.07, y + 0.07, z - 0.07], WHITE, { neon: true, shadow: false });
+    } else {
+      add(eyes, 'ball', [0.36, 0.42, 0.08], [s * 0.3, y, z - 0.02], WHITE, { shadow: false });
+      add(eyes, 'ball', [0.24, 0.3, 0.06], [s * 0.3, y - 0.03, z - 0.06], BLACK, { shadow: false });
+      add(eyes, 'ball', [0.09, 0.09, 0.03], [s * 0.3 + 0.05, y + 0.06, z - 0.1], WHITE, { neon: true, shadow: false });
+    }
+  }
+  neck.add(eyes);
+  if (!opts.noBlush) for (const s of [-1, 1]) add(neck, 'ball', [0.22, 0.12, 0.04], [s * 0.45, y - 0.3, z - 0.01], C.rgb(255, 150, 160), { shadow: false });
+  return eyes;
+}
+
+// 활 (모든 직업 공통, 나무 색만 다르게)
+function makeBow(hand, wood = C.rgb(140, 95, 55), tip = GOLD) {
+  const bow = new THREE.Group();
+  for (const s of [-1, 1]) add(bow, 'box', [0.18, 1.9, 0.18], [0, s * 0.95, -0.25], wood, { rot: [s * 0.35, 0, 0] });
+  add(bow, 'box', [0.05, 3.5, 0.05], [0, 0, 0.1], 0xfff8e0, { shadow: false });
+  add(bow, 'box', [0.3, 0.3, 0.3], [0, 0, -0.35], tip);
+  bow.visible = false;
+  hand.add(bow);
+  return bow;
+}
+// 근접 무기 그룹: 손에서 +y 로 만들고 앞(-z)으로 눕힌다
+function weaponGroup(hand, lay = true) {
+  const g = new THREE.Group();
+  if (lay) { g.rotation.x = -Math.PI / 2; g.position.set(0, 0, -0.2); }
+  hand.add(g);
+  return g;
+}
+
+// 공통 블록 몸 뼈대 (기사와 같은 크기·관절). pal: leg, shin, shoe, body, arm, hand, head
+function skeleton(body, parts, pal) {
+  for (const side of [-1, 1]) {
+    const hip = joint(body, [side * 0.5, 2, 0]);
+    add(hip, 'box', [0.95, 1.05, 0.95], [0, -0.5, 0], pal.leg);
+    add(hip, 'box', [1.0, 0.95, 1.0], [0, -1.45, 0], pal.shin ?? pal.leg);
+    add(hip, 'box', [1.1, 0.35, 1.3], [0, -1.85, -0.1], pal.shoe);
+    parts[side < 0 ? 'legL' : 'legR'] = hip;
+  }
+  const torso = joint(body, [0, 2, 0]);
+  parts.torso = torso;
+  add(torso, 'box', [2, 0.45, 1], [0, 0.22, 0], pal.low ?? pal.body);
+  add(torso, 'box', [2, 1.6, 1], [0, 1.25, 0], pal.body);
+  for (const side of [-1, 1]) {
+    const sh = joint(torso, [side * 1.5, 1.85, 0]);
+    add(sh, 'box', [0.95, 1.0, 0.95], [0, -0.5, 0], pal.arm);
+    add(sh, 'box', [1.0, 0.95, 1.0], [0, -1.35, 0], pal.hand ?? pal.arm);
+    parts[side < 0 ? 'armL' : 'armR'] = sh;
+  }
+  parts.hand = joint(parts.armR, [0, -1.75, 0]);
+  const neck = joint(torso, [0, 2.05, 0]);
+  parts.head = neck;
+  add(neck, 'box', [1.3, 1.3, 1.3], [0, 0.72, 0], pal.head ?? SKIN);
+  return torso;
+}
+
+// 기사 (원본 판금 기사 그대로 + 귀여운 눈)
+function gearKnight(body, parts, color) {
   for (const side of [-1, 1]) {
     const hip = joint(body, [side * 0.5, 2, 0]);
     add(hip, 'box', [0.95, 1.05, 0.95], [0, -0.5, 0], STEEL);
@@ -44,7 +105,6 @@ export function buildKnight({ color = C.KNIGHT_COLORS[0], hat = '', name = '' } 
     add(hip, 'box', [1.1, 0.35, 1.3], [0, -1.85, -0.1], SILVER); // 쇠 신발
     parts[side < 0 ? 'legL' : 'legR'] = hip;
   }
-  // --- 몸통 ---
   const torso = joint(body, [0, 2, 0]);
   parts.torso = torso;
   add(torso, 'box', [2, 0.45, 1], [0, 0.22, 0], STEEL); // 아랫몸
@@ -61,57 +121,203 @@ export function buildKnight({ color = C.KNIGHT_COLORS[0], hat = '', name = '' } 
   const capePivot = joint(torso, [0, 2.0, 0.72]); // 망토는 어깨에서 늘어진다
   const cape = add(capePivot, 'box', [1.9, 3.1, 0.12], [0, -1.55, 0], color);
   parts.cape = capePivot;
-
-  // --- 팔 ---
   for (const side of [-1, 1]) {
     const sh = joint(torso, [side * 1.5, 1.85, 0]);
     add(sh, 'box', [0.95, 1.0, 0.95], [0, -0.5, 0], STEEL);
     add(sh, 'box', [1.05, 0.95, 1.05], [0, -1.35, 0], SILVER); // 팔뚝 덮개 + 장갑
     parts[side < 0 ? 'armL' : 'armR'] = sh;
   }
-  // 왼팔 방패 (은 테두리, 사람 색, 금 별)
   const shield = joint(parts.armL, [-0.62, -1.3, 0]);
   add(shield, 'box', [0.18, 2.1, 1.7], [0, 0, 0], SILVER);
   const shieldFace = add(shield, 'box', [0.2, 1.85, 1.45], [-0.03, 0, 0], color);
   add(shield, 'ball', [0.22, 0.6, 0.6], [-0.08, 0.05, 0], GOLD);
   parts.shield = shield;
-  // 오른손 무기 자리
   const hand = joint(parts.armR, [0, -1.75, 0]);
   parts.hand = hand;
-  const sword = new THREE.Group();
+  const sword = weaponGroup(hand);
   add(sword, 'box', [0.22, 0.7, 0.22], [0, 0, 0], LEATHER); // 손잡이
   add(sword, 'box', [1.2, 0.18, 0.3], [0, 0.35, 0], GOLD); // 날밑
-  add(sword, 'box', [0.14, 3.2, 0.42], [0, 2.0, 0], C.rgb(235, 240, 250), {}); // 칼날
+  add(sword, 'box', [0.14, 3.2, 0.42], [0, 2.0, 0], C.rgb(235, 240, 250)); // 칼날
   add(sword, 'box', [0.1, 0.35, 0.3], [0, 3.7, 0], C.rgb(235, 240, 250)); // 칼끝
-  sword.rotation.x = -Math.PI / 2; // 앞(-z)으로
-  sword.position.set(0, 0, -0.2);
-  hand.add(sword);
-  const bow = new THREE.Group();
-  for (const s of [-1, 1]) add(bow, 'box', [0.18, 1.9, 0.18], [0, s * 0.95, -0.25], C.rgb(140, 95, 55), { rot: [s * 0.35, 0, 0] });
-  add(bow, 'box', [0.05, 3.5, 0.05], [0, 0, 0.1], 0xfff8e0, { shadow: false });
-  add(bow, 'box', [0.3, 0.3, 0.3], [0, 0, -0.35], GOLD);
-  bow.visible = false;
-  hand.add(bow);
   parts.sword = sword;
-  parts.bow = bow;
-
-  // --- 머리와 투구 ---
+  parts.bow = makeBow(hand);
   const neck = joint(torso, [0, 2.05, 0]);
   parts.head = neck;
   const hs = 1.2;
   add(neck, 'box', [hs + 0.3, hs + 0.35, hs + 0.3], [0, 0.6 + 0.12, 0], SILVER); // 통 투구
-  add(neck, 'box', [hs * 0.8, 0.14, 0.06], [0, 0.78, -(hs / 2 + 0.17)], DARK, { shadow: false }); // 눈 틈
-  add(neck, 'box', [0.14, hs * 0.75, 0.06], [0, 0.65, -(hs / 2 + 0.175)], GOLD, { shadow: false });
+  add(neck, 'box', [hs * 0.95, 0.42, 0.06], [0, 0.78, -(hs / 2 + 0.17)], DARK, { shadow: false }); // 눈 틈 (귀여운 눈이 보이게 넓힘)
+  add(neck, 'box', [0.14, 0.4, 0.06], [0, 0.35, -(hs / 2 + 0.175)], GOLD, { shadow: false });
   add(neck, 'box', [hs + 0.36, 0.18, hs + 0.36], [0, 0.6 + hs / 2 + 0.2, 0], GOLD);
-  // 눈 (눈 틈 안에서 반짝이는 두 점: 웹에서 더한 귀여운 표정. 깜빡인다)
-  const eyes = new THREE.Group();
-  for (const s of [-1, 1]) add(eyes, 'ball', [0.16, 0.16, 0.05], [s * 0.26, 0.78, -(hs / 2 + 0.2)], 0xbfe8ff, { neon: true, shadow: false });
-  neck.add(eyes);
-  parts.eyes = eyes;
+  parts.eyes = cuteEyes(neck, 0.78, -(hs / 2 + 0.2), { glow: 0xbfe8ff, noBlush: true });
   const plume = add(neck, 'ball', [0.3, 1.1, 1.4], [0, 0.6 + hs / 2 + 0.75, 0.15], color); // 깃털
   parts.hatAnchor = joint(neck, [0, 0.6 + hs / 2 + 0.3, 0]);
+  return { colorMeshes: [tabard, cape, shieldFace, plume], plume };
+}
 
-  root.userData = { parts, colorMeshes: [tabard, cape, shieldFace, plume], plume, hat: '', color };
+// 그 밖의 직업 8종: 공통 뼈대 + 장비
+function gearJob(job, body, parts, color) {
+  const pal = {
+    Fighter: { leg: color, shoe: C.rgb(60, 40, 30), body: C.rgb(255, 150, 70), low: BLACK, arm: SKIN },
+    Berserker: { leg: C.rgb(90, 60, 40), shoe: C.rgb(60, 40, 30), body: C.rgb(200, 90, 70), low: LEATHER, arm: SKIN, hand: C.rgb(90, 60, 40) },
+    Wizard: { leg: C.rgb(60, 90, 200), shoe: C.rgb(70, 50, 40), body: C.rgb(80, 120, 230), arm: C.rgb(80, 120, 230), hand: SKIN },
+    Warlock: { leg: C.rgb(50, 35, 70), shoe: C.rgb(30, 25, 40), body: C.rgb(70, 45, 100), arm: C.rgb(140, 80, 200), hand: C.rgb(230, 205, 240) },
+    Engineer: { leg: C.rgb(70, 110, 170), shoe: C.rgb(80, 55, 35), body: C.rgb(250, 170, 40), low: C.rgb(70, 110, 170), arm: C.rgb(250, 170, 40), hand: C.rgb(90, 90, 100) },
+    Rider: { leg: C.rgb(200, 205, 215), shin: C.rgb(230, 200, 120), shoe: LEATHER, body: C.rgb(200, 205, 215), arm: C.rgb(200, 205, 215), hand: C.rgb(230, 200, 120) },
+    Summoner: { leg: C.rgb(255, 250, 235), shoe: C.rgb(230, 190, 90), body: C.rgb(255, 235, 150), arm: C.rgb(255, 245, 210), hand: SKIN },
+    Robot: { leg: C.rgb(150, 160, 175), shin: C.rgb(90, 200, 230), shoe: C.rgb(70, 75, 90), body: C.rgb(170, 180, 195), low: C.rgb(70, 75, 90), arm: C.rgb(150, 160, 175), hand: C.rgb(90, 200, 230), head: C.rgb(185, 195, 210) },
+  }[job];
+  const torso = skeleton(body, parts, pal);
+  const neck = parts.head, hand = parts.hand;
+  const F = -0.66; // 얼굴 앞면 z
+  const cm = [];
+  let plume = null;
+  let cape = null;
+  let anchorY = 1.5;
+  let bowWood;
+  const sword = weaponGroup(hand, job !== 'Fighter' && job !== 'Robot');
+  const capeOf = (c, len = 3.0) => { cape = joint(torso, [0, 2.0, 0.55]); return add(cape, 'box', [1.9, len, 0.12], [0, -len / 2, 0], c); };
+
+  if (job === 'Fighter') {
+    add(neck, 'box', [1.36, 0.45, 1.36], [0, 1.25, 0.02], C.rgb(110, 65, 35)); // 갈색 머리카락
+    for (const x of [-0.35, 0.05, 0.4]) add(neck, 'cone', [0.35, 0.45, 0.35], [x, 1.55, 0.1], C.rgb(110, 65, 35), { rot: [0.3, 0, x * 0.6] });
+    add(neck, 'box', [1.4, 0.2, 1.4], [0, 1.12, 0], C.rgb(230, 40, 40)); // 빨간 머리띠
+    for (const s of [-1, 1]) add(neck, 'box', [0.15, 0.6, 0.08], [s * 0.15, 0.85, 0.75], C.rgb(230, 40, 40), { rot: [0.3, 0, s * 0.3] });
+    add(torso, 'box', [2.15, 0.28, 1.15], [0, 0.45, 0], BLACK); // 검은 띠
+    for (const s of [-1, 1]) add(torso, 'box', [0.2, 0.5, 0.08], [s * 0.2, 0.2, -0.6], BLACK);
+    cm.push(add(torso, 'box', [1.2, 0.2, 0.06], [0, 1.9, -0.52], color, { shadow: false })); // 민소매 깃
+    add(parts.armL, 'ball', [1.2, 1.1, 1.2], [0, -1.8, 0], C.rgb(230, 50, 50)); // 왼손 미트
+    add(sword, 'ball', [1.25, 1.15, 1.25], [0, -0.05, 0], C.rgb(230, 50, 50)); // 오른손 미트
+    add(sword, 'box', [1.1, 0.3, 1.1], [0, 0.45, 0], WHITE);
+    anchorY = 1.75;
+  } else if (job === 'Berserker') {
+    add(neck, 'box', [1.45, 0.6, 1.45], [0, 1.3, 0], C.rgb(120, 125, 135)); // 투구
+    add(neck, 'box', [0.2, 0.7, 0.1], [0, 1.0, -0.74], C.rgb(120, 125, 135)); // 코 가리개
+    for (const s of [-1, 1]) {
+      add(neck, 'cone', [0.35, 1.0, 0.35], [s * 0.95, 1.6, 0], C.rgb(245, 235, 210), { rot: [0, 0, -s * 0.9] }); // 뿔
+      add(neck, 'box', [0.42, 0.12, 0.06], [s * 0.3, 1.02, F - 0.03], BLACK, { rot: [0, 0, s * 0.45], shadow: false }); // 사나운 눈썹
+      add(torso, 'ball', [1.3, 0.8, 1.4], [s * 1.25, 1.95, 0], C.rgb(130, 85, 50)); // 털 어깨
+    }
+    add(torso, 'box', [2.1, 0.25, 1.1], [0, 1.2, 0], LEATHER, { rot: [0, 0, 0.6] }); // 가죽 어깨끈
+    cm.push(capeOf(color, 2.4));
+    const h = C.rgb(110, 70, 40), blade = C.rgb(210, 215, 225);
+    add(sword, 'box', [0.25, 3.4, 0.25], [0, 1.5, 0], h); // 도끼 자루
+    add(sword, 'box', [0.15, 1.3, 1.3], [0, 2.9, 0.55], blade); // 도끼 날
+    add(sword, 'box', [0.15, 0.9, 0.9], [0, 2.9, -0.4], blade);
+    anchorY = 1.65;
+    bowWood = C.rgb(90, 60, 40);
+  } else if (job === 'Wizard') {
+    add(neck, 'ball', [1.2, 1.1, 0.5], [0, 0.15, -0.6], WHITE); // 흰 수염
+    add(neck, 'cone', [0.7, 0.9, 0.35], [0, -0.35, -0.65], WHITE, { rot: [Math.PI, 0, 0] });
+    for (const s of [-1, 1]) add(neck, 'box', [0.4, 0.14, 0.06], [s * 0.3, 1.08, F - 0.02], WHITE, { shadow: false }); // 흰 눈썹
+    const hatG = joint(neck, [0, 1.35, 0]);
+    add(hatG, 'cylY', [2.3, 0.12, 2.3], [0, 0.05, 0], C.rgb(50, 80, 190)); // 챙
+    add(hatG, 'cone', [1.4, 2.0, 1.4], [0, 1.05, 0.1], C.rgb(60, 95, 210), { rot: [-0.15, 0, 0] });
+    add(hatG, 'box', [1.45, 0.2, 1.45], [0, 0.25, 0], GOLD);
+    add(hatG, 'box', [0.35, 0.35, 0.1], [0, 0.9, -0.55], C.rgb(255, 235, 120), { neon: true, rot: [0, 0, 0.78] }); // 별 장식
+    add(hatG, 'box', [0.2, 0.2, 0.1], [0.3, 1.4, -0.4], C.rgb(255, 235, 120), { neon: true, rot: [0, 0, 0.4] });
+    plume = hatG;
+    add(torso, 'box', [2.3, 1.6, 1.2], [0, -0.6, 0], C.rgb(80, 120, 230)); // 로브 치마
+    cm.push(add(torso, 'box', [0.3, 2.9, 0.06], [0, 0.6, -0.62], color, { shadow: false })); // 로브 띠
+    add(sword, 'box', [0.2, 4.2, 0.2], [0, 1.6, 0], C.rgb(120, 80, 45)); // 지팡이
+    add(sword, 'ball', [0.6, 0.6, 0.6], [0, 3.9, 0], C.rgb(120, 220, 255), { neon: true }); // 보석
+    add(sword, 'box', [0.45, 0.45, 0.12], [0, 4.5, 0], C.rgb(255, 235, 120), { neon: true, rot: [0, 0, 0.78] }); // 별
+    anchorY = 1.45;
+  } else if (job === 'Warlock') {
+    add(neck, 'box', [1.55, 1.5, 1.5], [0, 0.82, 0.12], C.rgb(110, 60, 160)); // 보라 두건
+    add(neck, 'box', [1.3, 1.2, 0.2], [0, 0.72, 0.55], C.rgb(110, 60, 160));
+    add(neck, 'cone', [0.9, 0.8, 0.9], [0, 1.75, 0.3], C.rgb(110, 60, 160), { rot: [0.5, 0, 0] }); // 두건 끝
+    add(neck, 'box', [1.55, 0.15, 0.1], [0, 1.5, -0.62], C.rgb(200, 160, 255), { neon: true, shadow: false }); // 두건 테두리
+    add(neck, 'box', [1.3, 1.3, 0.02], [0, 0.72, -0.64], C.rgb(235, 215, 245), { shadow: false }); // 얼굴 (두건 안)
+    add(torso, 'box', [2.3, 1.6, 1.2], [0, -0.6, 0], C.rgb(55, 35, 80)); // 어두운 로브
+    cm.push(add(torso, 'box', [0.4, 0.4, 0.06], [0, 1.6, -0.52], color, { shadow: false })); // 목걸이 보석
+    cm.push(capeOf(C.rgb(90, 50, 130), 3.2));
+    add(sword, 'box', [0.16, 2.2, 0.16], [0, 1.0, 0], C.rgb(40, 30, 55)); // 마법봉
+    add(sword, 'ball', [0.65, 0.65, 0.65], [0, 2.3, 0], C.rgb(190, 110, 255), { neon: true }); // 보라 구슬
+    for (const s of [-1, 1]) add(sword, 'box', [0.1, 0.5, 0.1], [s * 0.3, 2.1, 0], C.rgb(200, 160, 255), { rot: [0, 0, s * 0.5] });
+    anchorY = 1.75;
+    bowWood = C.rgb(60, 40, 80);
+  } else if (job === 'Engineer') {
+    add(neck, 'ball', [1.55, 0.9, 1.55], [0, 1.38, 0], C.rgb(255, 210, 40)); // 노란 안전모
+    add(neck, 'cylY', [1.75, 0.1, 1.75], [0, 1.3, -0.05], C.rgb(255, 210, 40));
+    add(neck, 'box', [0.2, 0.5, 1.5], [0, 1.6, 0], C.rgb(255, 225, 90));
+    add(neck, 'box', [1.4, 0.15, 1.4], [0, 1.08, 0], BLACK); // 고글 끈
+    for (const s of [-1, 1]) add(neck, 'cylY', [0.42, 0.1, 0.42], [s * 0.32, 1.1, F - 0.03], C.rgb(90, 180, 255), { neon: true, rot: [Math.PI / 2, 0, 0] }); // 고글
+    for (const s of [-1, 1]) add(torso, 'box', [0.3, 1.7, 0.06], [s * 0.55, 1.2, -0.52], C.rgb(70, 110, 170)); // 작업복 멜빵
+    add(torso, 'box', [1.3, 0.8, 0.06], [0, 0.55, -0.52], C.rgb(70, 110, 170));
+    cm.push(add(torso, 'box', [0.5, 0.35, 0.06], [0, 0.6, -0.56], color, { shadow: false })); // 주머니
+    add(torso, 'box', [2.15, 0.3, 1.15], [0, 0.4, 0], LEATHER); // 공구 띠
+    const steel = C.rgb(200, 205, 215);
+    add(sword, 'box', [0.28, 2.6, 0.18], [0, 1.2, 0], steel); // 렌치 자루
+    add(sword, 'box', [0.9, 0.3, 0.2], [0, 2.5, 0], steel);
+    for (const s of [-1, 1]) add(sword, 'box', [0.22, 0.55, 0.2], [s * 0.34, 2.8, 0], steel);
+    anchorY = 1.85;
+  } else if (job === 'Rider') {
+    const gold = C.rgb(230, 200, 120);
+    add(neck, 'box', [1.45, 1.5, 1.45], [0, 0.78, 0], C.rgb(200, 205, 215)); // 투구
+    add(neck, 'box', [1.3, 0.45, 0.06], [0, 0.78, -0.74], DARK, { shadow: false }); // 얼굴 틈
+    add(neck, 'box', [1.5, 0.2, 1.5], [0, 1.45, 0], gold); // 금빛 띠
+    add(neck, 'box', [0.2, 0.8, 1.6], [0, 1.75, 0], gold); // 금빛 볏
+    add(neck, 'ball', [0.3, 0.3, 0.3], [0, 1.2, -0.76], gold);
+    for (const s of [-1, 1]) {
+      add(torso, 'ball', [1.2, 0.65, 1.4], [s * 1.3, 1.9, 0], gold); // 금빛 어깨 갑옷
+      add(torso, 'box', [1.25, 0.15, 1.45], [s * 1.3, 1.65, 0], C.rgb(255, 225, 140), { shadow: false });
+    }
+    add(torso, 'box', [2.2, 1.5, 1.25], [0, 1.3, 0], C.rgb(215, 220, 230)); // 가슴판
+    cm.push(add(torso, 'box', [1.4, 1.5, 0.08], [0, 1.2, -0.66], color, { shadow: false }));
+    cm.push(capeOf(color, 2.8));
+    add(sword, 'box', [0.22, 5.2, 0.22], [0, 2.0, 0], C.rgb(120, 80, 45)); // 긴 창
+    add(sword, 'cylY', [0.7, 0.3, 0.7], [0, 0.3, 0], gold); // 손 보호대
+    add(sword, 'cone', [0.42, 1.1, 0.42], [0, 5.1, 0], C.rgb(235, 240, 250)); // 창끝
+    plume = add(sword, 'box', [0.06, 0.7, 1.1], [0, 4.2, 0.6], color, { shadow: false }); // 깃발
+    cm.push(plume);
+    plume = null;
+    parts.eyes = cuteEyes(neck, 0.78, -0.74, { glow: C.rgb(255, 240, 180), noBlush: true });
+    anchorY = 1.6;
+  } else if (job === 'Summoner') {
+    add(neck, 'box', [1.38, 0.5, 1.38], [0, 1.25, 0.05], C.rgb(250, 230, 190)); // 밝은 머리
+    const halo = joint(neck, [0, 2.15, 0]); // 금빛 고리 (작은 구슬을 둥글게)
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; add(halo, 'ball', [0.22, 0.22, 0.22], [Math.sin(a) * 0.75, 0, Math.cos(a) * 0.75], C.rgb(255, 215, 80), { neon: true, shadow: false }); }
+    add(torso, 'box', [2.3, 1.6, 1.2], [0, -0.6, 0], C.rgb(255, 250, 235)); // 밝은 로브
+    add(torso, 'box', [2.1, 0.25, 1.1], [0, 0.4, 0], C.rgb(255, 215, 80));
+    cm.push(add(torso, 'box', [1.0, 0.5, 0.06], [0, 1.55, -0.52], color, { shadow: false })); // 가슴 장식
+    add(sword, 'box', [0.16, 1.0, 0.16], [0, 0.3, 0], C.rgb(230, 190, 90));
+    add(sword, 'ball', [0.9, 0.9, 0.9], [0, 1.2, 0], C.rgb(255, 250, 200), { neon: true }); // 빛나는 구슬
+    for (const s of [-1, 1]) add(sword, 'ball', [0.25, 0.25, 0.25], [s * 0.6, 1.2, 0], C.rgb(255, 215, 80), { neon: true });
+    anchorY = 1.55;
+    bowWood = C.rgb(230, 190, 90);
+  } else if (job === 'Robot') {
+    add(neck, 'box', [1.5, 0.5, 0.05], [0, 0.78, F - 0.02], BLACK, { shadow: false }); // 얼굴 화면
+    add(neck, 'box', [1.45, 0.15, 1.45], [0, 1.3, 0], C.rgb(90, 200, 230)); // 머리 띠
+    for (const s of [-1, 1]) add(neck, 'box', [0.15, 0.5, 0.5], [s * 0.72, 0.75, 0], C.rgb(120, 125, 140)); // 귀 볼트
+    add(neck, 'box', [0.1, 0.8, 0.1], [0, 1.75, 0], C.rgb(120, 125, 140)); // 안테나
+    add(neck, 'ball', [0.3, 0.3, 0.3], [0, 2.2, 0], C.rgb(255, 80, 80), { neon: true });
+    add(torso, 'box', [2.2, 1.5, 1.2], [0, 1.3, 0], C.rgb(160, 170, 185)); // 금속 몸통
+    add(torso, 'box', [1.0, 0.7, 0.06], [0, 1.35, -0.62], C.rgb(90, 200, 230), { neon: true, shadow: false }); // 가슴 발광판
+    for (const s of [-1, 1]) cm.push(add(torso, 'box', [0.5, 0.3, 0.06], [s * 0.7, 0.55, -0.52], color, { shadow: false }));
+    for (const s of [-1, 1]) add(torso, 'box', [1.1, 0.5, 1.2], [s * 1.35, 1.95, 0], C.rgb(120, 125, 140)); // 어깨 장갑
+    parts.eyes = cuteEyes(neck, 0.78, F - 0.04, { glow: C.rgb(90, 240, 255), noBlush: true });
+    add(sword, 'cylY', [0.8, 1.2, 0.8], [0, -0.1, -0.1], C.rgb(110, 115, 130), { rot: [Math.PI / 2, 0, 0] }); // 팔 대포
+    add(sword, 'cylY', [0.5, 0.5, 0.5], [0, -0.1, -0.85], BLACK, { rot: [Math.PI / 2, 0, 0] }); // 총구
+    add(sword, 'cylY', [0.3, 0.06, 0.3], [0, -0.1, -1.12], C.rgb(90, 240, 255), { neon: true, rot: [Math.PI / 2, 0, 0] });
+    anchorY = 2.0;
+    bowWood = C.rgb(120, 125, 140);
+  }
+  if (!parts.eyes) parts.eyes = cuteEyes(neck, 0.78, F);
+  parts.cape = cape || new THREE.Group();
+  parts.sword = sword;
+  parts.bow = makeBow(hand, bowWood);
+  parts.hatAnchor = joint(neck, [0, anchorY, 0]);
+  return { colorMeshes: cm, plume };
+}
+
+export function buildKnight({ color = C.KNIGHT_COLORS[0], hat = '', name = '', job = C.START_JOB } = {}) {
+  const root = new THREE.Group(); // 발바닥이 y=0
+  const body = new THREE.Group(); // 통통 걷기·점프 때 살짝 움직이는 몸
+  root.add(body);
+  const parts = {};
+  const J = C.JOB_BY_ID[job] ? job : C.START_JOB;
+  const g = J === 'Knight' ? gearKnight(body, parts, color) : gearJob(J, body, parts, color);
+  root.userData = { parts, colorMeshes: g.colorMeshes, plume: g.plume, hat: '', color, job: J };
   setKnightLook(root, { color, hat });
   if (name) setNameTag(root, name, color);
   return root;
@@ -130,7 +336,7 @@ export function setKnightLook(knight, { color, hat }) {
     const a = u.parts.hatAnchor;
     while (a.children.length) a.remove(a.children[0]);
     buildHat(a, hat, 1.5);
-    u.plume.visible = !hat || hat === 'StarHat';
+    if (u.plume) u.plume.visible = !hat || hat === 'StarHat';
   }
 }
 

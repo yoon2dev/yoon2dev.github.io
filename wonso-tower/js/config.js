@@ -250,3 +250,34 @@ export const SPAWN_POINT = [45, 113];
 export const NET_RATE = 15; // 사람 위치를 1초에 몇 번 보내는지 (10~20Hz)
 export const SNAPSHOT_RATE = 10; // 몬스터 위치 (원본 C.SNAPSHOT_RATE)
 export const PEER_PREFIX = 'wonso-tower-'; // 방장 피어 ID = 이것 + 방 코드
+
+// ===== 직업(캐릭터) 9종 — 원본 C.JOBS. 이번 단계는 외형·선택·해금만 (특기 판정은 다음 단계) =====
+// 무기 수치는 원본 C.WEAPONS (지팡이·마법봉 간격은 원본대로 0.5)
+export const JOBS = [
+  { Id: 'Knight',    Name: '기사',        Cost: 0,   Color: rgb(200, 205, 215), Emoji: '🛡️', Desc: '칼과 활, 든든한 기본 기사', Weapon: { Name: '칼', Damage: 22, Range: 10, Cooldown: 0.45 } },
+  { Id: 'Fighter',   Name: '격투가',      Cost: 100, Color: rgb(255, 150, 70),  Emoji: '🥊', Desc: '빠른 주먹 연타', Weapon: { Name: '주먹', Damage: 11, Range: 9.5, Cooldown: 0.24 } },
+  { Id: 'Berserker', Name: '버서커',      Cost: 120, Color: rgb(200, 90, 70),   Emoji: '🪓', Desc: '묵직한 큰 도끼', Weapon: { Name: '도끼', Damage: 27, Range: 11, Cooldown: 0.55 } },
+  { Id: 'Wizard',    Name: '마법사',      Cost: 150, Color: rgb(80, 120, 230),  Emoji: '🧙', Desc: '뾰족 모자와 지팡이', Weapon: { Name: '지팡이', Damage: 11, Range: 40, Cooldown: 0.5 } },
+  { Id: 'Warlock',   Name: '워록',        Cost: 150, Color: rgb(140, 80, 200),  Emoji: '🪄', Desc: '두건과 망토의 어둠 마법', Weapon: { Name: '마법봉', Damage: 8, Range: 40, Cooldown: 0.5 } },
+  { Id: 'Engineer',  Name: '기술자',      Cost: 150, Color: rgb(250, 170, 40),  Emoji: '🔧', Desc: '안전모와 렌치', Weapon: { Name: '렌치', Damage: 15, Range: 8, Cooldown: 0.45 } },
+  { Id: 'Rider',     Name: '기사 라이더', Cost: 200, Color: rgb(230, 200, 120), Emoji: '🐴', Desc: '긴 창을 든 기사', Weapon: { Name: '창', Damage: 26, Range: 17, Cooldown: 0.55 } },
+  { Id: 'Summoner',  Name: '소환사',      Cost: 200, Color: rgb(255, 235, 150), Emoji: '👑', Desc: '금빛 고리와 구슬', Weapon: { Name: '구슬', Damage: 9, Range: 40, Cooldown: 0.45 } },
+  { Id: 'Robot',     Name: '변신로봇',    Cost: 300, Color: rgb(90, 200, 230),  Emoji: '🤖', Desc: '철 머리와 안테나', Weapon: { Name: '팔 대포', Damage: 11, Range: 40, Cooldown: 0.45 } },
+];
+export const JOB_BY_ID = Object.fromEntries(JOBS.map((j) => [j.Id, j]));
+export const START_JOB = 'Knight';
+
+// ===== 펫 6마리 — 원본 C.PETS / src\server\Pets.luau (응원 토끼 Radius는 원본대로 28) =====
+export const PETS = [
+  { Id: 'Fox',        Name: '불씨 여우',   Cost: 80,  Color: rgb(255, 140, 60),  Emoji: '🦊', Desc: '불씨가 펑 터져요',        Interval: 3.5, Damage: 22, Range: 32, Radius: 6 },
+  { Id: 'Penguin',    Name: '꽁꽁 펭귄',   Cost: 100, Color: rgb(150, 220, 255), Emoji: '🐧', Desc: '주변을 꽁꽁 얼려요',       Interval: 6,   Damage: 10, Range: 26, Radius: 9 },
+  { Id: 'Squirrel',   Name: '번개 다람쥐', Cost: 120, Color: rgb(120, 255, 230), Emoji: '🐿️', Desc: '번개가 4마리에게 번져요', Interval: 4,   Damage: 16, Range: 34, Radius: 12 },
+  { Id: 'Hamster',    Name: '금화 햄스터', Cost: 150, Color: rgb(255, 215, 80),  Emoji: '🐹', Desc: '금화 +4를 물어 와요',      Interval: 10,  Damage: 0,  Range: 0,  Radius: 0 },
+  { Id: 'Rabbit',     Name: '응원 토끼',   Cost: 180, Color: rgb(255, 170, 220), Emoji: '🐰', Desc: '주변 타워가 빨라져요',     Interval: 14,  Damage: 0,  Range: 28, Radius: 28 },
+  { Id: 'BabyDragon', Name: '꼬마 붉은 용', Cost: 300, Color: rgb(255, 90, 60),  Emoji: '🐲', Desc: '날며 불을 뿜어요',         Interval: 5,   Damage: 34, Range: 30, Radius: 7 },
+];
+export const PET_BY_ID = Object.fromEntries(PETS.map((p) => [p.Id, p]));
+
+// 웨이브를 깨면 받는 코인 (원본: 8 + 웨이브, 웨이브 몫은 30까지만 — C.COINS_WAVE_CAP)
+export const COINS_WAVE_CAP = 30;
+export const waveCoins = (wave) => 8 + Math.min(wave, COINS_WAVE_CAP);

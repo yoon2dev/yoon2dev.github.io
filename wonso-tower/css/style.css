@@ -38,6 +38,7 @@ input { font-family: inherit; user-select: text; -webkit-user-select: text; }
 }
 .chip.pink { background: #ffe0ea; } .chip.gold { background: #fff1b8; } .chip.blue { background: #dcf1ff; }
 .chip b { font-weight: normal; font-size: 20px; }
+.chip.coin { background: #ffe39a; }
 
 /* ===== 화면 위 정보 ===== */
 #hud { position: absolute; inset: 0; pointer-events: none; }
@@ -144,6 +145,11 @@ body.touch #weapon-bar { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 2
 .tcard small { display: block; font-size: 12px; opacity: .8; margin-top: 3px; }
 .tcard.off { opacity: .45; }
 .tcard.wide { grid-column: 1 / -1; }
+.tcard .big { display: block; font-size: 17px; margin-top: 2px; }
+.tcard.on { background: #fff1b8; }
+.tcard .cost { display: block; margin-top: 5px; font-size: 13px; border: 2px solid var(--ink); border-radius: 10px; padding: 2px 4px; background: #fff; }
+.tcard .cost.off { opacity: .45; }
+#panel-pets #btn-pet-rest.off { opacity: .45; }
 .big-code { font-size: 46px; letter-spacing: 8px; text-align: center; background: #fff; border: 3px dashed var(--ink); border-radius: 14px; padding: 4px; }
 .help { padding-left: 4px; list-style: none; font-size: 17px; line-height: 1.5; margin: 6px 0; }
 
