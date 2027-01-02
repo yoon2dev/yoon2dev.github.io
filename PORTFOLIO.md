@@ -10,6 +10,7 @@
 | 프로젝트 | 설명 | 링크 |
 | --- | --- | --- |
 | 원소 기사단 (웹판) | 기사들이 성을 지키는 3D 협동 타워 디펜스 · 무료 실시간 멀티(`?room=`) | <https://yoon2dev.github.io/wonso-tower/> · [로블록스판](https://www.roblox.com/games/138023299362209) |
+| 반짝 전력 공작소 | 변압기·차단기·전선을 계산해서 연결하고 마을에 불을 켜는 전기 퍼즐 · 6단계와 자유 실험실 | <https://yoon2dev.github.io/electric-lab/> |
 | 우리그림 웹판 | 그림을 올려 갤러리에 쌓고 이어 그리며 그린 순서를 다시 보는 웹페이지 | <https://yun2.web.app> |
 | 우리그림 소개 · 개인정보 방침 | 우리그림 앱 소개와 개인정보처리방침 | <https://yoon2dev.github.io/uri-drawing/> |
 
