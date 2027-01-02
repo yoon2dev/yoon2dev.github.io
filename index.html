@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yoon2dev · 포트폴리오</title>
+<meta name="description" content="yoon2dev가 직접 만든 웹게임·로블록스 게임·앱 모음">
+<meta name="theme-color" content="#fff7ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f3ea;
+  --surface:#ffffff;
+  --ink:#1e293b;
+  --ink-2:#475569;
+  --muted:#7c8698;
+  --line:#e8e1d4;
+  --accent:#c2602f;
+  --display:'Jua','Noto Sans KR',system-ui,sans-serif;
+  --body:'Noto Sans KR',system-ui,-apple-system,'Malgun Gothic',sans-serif;
+  --shadow-sm:0 1px 2px rgba(30,41,59,.04), 0 4px 14px -10px rgba(30,41,59,.22);
+  --shadow:0 2px 4px rgba(30,41,59,.05), 0 16px 36px -20px rgba(30,41,59,.32);
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;word-break:keep-all;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+img,svg{display:block}
+button{font-family:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:var(--ink);padding:8px 12px;border-radius:8px;z-index:100;font-size:.9rem}
+.skip:focus{left:8px}
+
+/* ── Hero ── */
+.hero{position:relative;overflow:hidden;padding:30px 0 34px;border-bottom:1px solid var(--line);
+  background:
+    radial-gradient(820px 380px at 88% -12%, rgba(233,162,59,.28), transparent 62%),
+    radial-gradient(640px 360px at -5% 18%, rgba(63,145,132,.18), transparent 60%),
+    linear-gradient(180deg,#fffaf0 0%, var(--bg) 100%);
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:32px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.5rem;line-height:1}
+.logo-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff8ea;font-family:var(--display);font-size:1.35rem;line-height:1;box-shadow:0 8px 16px -8px rgba(30,41,59,.6)}
+.hero-top-link{font-size:.85rem;font-weight:500;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.72);padding:7px 13px;border-radius:999px;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.hero-top-link:hover{border-color:#cfc6b6;color:var(--ink);background:#fff}
+.hero h1{margin:0 0 12px;font-family:var(--display);font-weight:400;font-size:clamp(1.85rem,5.2vw,3rem);line-height:1.24;letter-spacing:-.01em}
+.hero h1 .hl{color:var(--accent)}
+.hero .lead{margin:0;max-width:44rem;color:var(--ink-2);font-size:1rem}
+.stats{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0;padding:0}
+.stat{display:flex;align-items:baseline;gap:8px;background:rgba(255,255,255,.84);border:1px solid var(--line);border-radius:16px;padding:9px 16px;box-shadow:var(--shadow-sm)}
+.stat b{font-family:var(--display);font-weight:400;font-size:1.55rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--muted)}
+
+/* ── Sections ── */
+main{padding-bottom:30px}
+section{margin-top:42px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 14px;flex-wrap:wrap;margin-bottom:16px}
+.section-head h2{font-family:var(--display);font-weight:400;font-size:1.55rem;line-height:1.3;margin:0;letter-spacing:-.01em}
+.section-head p{margin:0;color:var(--muted);font-size:.88rem}
+
+/* ── Featured ── */
+.featured-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.feat{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:280px;padding:26px;border-radius:24px;border:1px solid rgba(30,41,59,.08);box-shadow:var(--shadow)}
+.feat::after{content:"";position:absolute;right:-42px;bottom:-56px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.4);pointer-events:none}
+.feat > *{position:relative;z-index:1}
+.feat-tower{background:radial-gradient(340px 200px at 100% 0%, rgba(255,255,255,.65), transparent 70%),linear-gradient(140deg,#fff4dd 0%,#ffe5bd 52%,#ffd49a 100%)}
+.feat-uri{background:radial-gradient(340px 200px at 100% 0%, rgba(255,255,255,.65), transparent 70%),linear-gradient(140deg,#ecfbf5 0%,#d9f2eb 52%,#c3e7e0 100%)}
+.feat .eyebrow{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;padding:5px 11px;border-radius:999px;font-size:.76rem;font-weight:700;letter-spacing:.02em;color:#8a4a1c;background:rgba(255,255,255,.74);border:1px solid rgba(138,74,28,.18)}
+.feat-uri .eyebrow{color:#155e55;border-color:rgba(21,94,85,.2)}
+.feat h3{margin:2px 0 0;font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.3;letter-spacing:-.01em}
+.feat p{margin:0;max-width:34rem;color:var(--ink-2);font-size:.93rem;line-height:1.65}
+.feat-tags{display:flex;flex-wrap:wrap;gap:6px}
+.feat-tag{font-size:.75rem;color:var(--ink-2);background:rgba(255,255,255,.64);border:1px solid rgba(30,41,59,.08);padding:3px 9px;border-radius:999px}
+.feat-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:12px;border:1px solid transparent;font-size:.88rem;font-weight:700;line-height:1.3;text-decoration:none;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,background .12s ease,border-color .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible,.tab:focus-visible,.search input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#0f172a;box-shadow:0 10px 20px -12px rgba(15,23,42,.8)}
+.btn-light{background:rgba(255,255,255,.88);color:var(--ink);border-color:rgba(30,41,59,.14)}
+.btn-light:hover{background:#fff}
+.btn-outline{background:#fff;color:var(--ink-2);border-color:var(--line)}
+.btn-outline:hover{border-color:#c9c0b0;color:var(--ink)}
+.btn-sm{padding:8px 12px;font-size:.82rem;border-radius:10px}
+
+/* ── Controls ── */
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tabs{display:flex;gap:4px;max-width:100%;padding:4px;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-sm);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font-size:.88rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+.tab:hover{background:#f5efe4;color:var(--ink)}
+.tab.is-active{background:var(--ink);color:#fff}
+.tab-count{font-size:.72rem;font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
+.search{position:relative;flex:1 1 220px;max-width:330px;min-width:200px}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{width:100%;padding:11px 14px 11px 38px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:.9rem;color:var(--ink);box-shadow:var(--shadow-sm);outline:none;appearance:none;-webkit-appearance:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,96,47,.15)}
+.search input::placeholder{color:#9aa3b2;opacity:1}
+
+.notice{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px;padding:11px 14px;border-radius:12px;background:#fdf3e3;border:1px solid #f1dfc4;color:#7a5a30;font-size:.85rem;line-height:1.55}
+.notice b{color:#6b4a1e}
+
+/* ── Cards ── */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+.card{display:flex;flex-direction:column;gap:10px;min-width:0;padding:18px;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-sm);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.card:hover{transform:translateY(-3px);border-color:#dbd2c2;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;border:1px solid transparent;font-size:.73rem;font-weight:700;line-height:1.5;letter-spacing:.01em;white-space:nowrap}
+.chip-web{background:#e2f4ef;color:#0e5c51;border-color:#c2e6dd}
+.chip-roblox{background:#ffe9e7;color:#a3322b;border-color:#ffd0cc}
+.chip-toss{background:#e5eeff;color:#1e4fc2;border-color:#c9dcff}
+.chip-onestore{background:#f1e8ff;color:#6425b5;border-color:#dfcdf7}
+.chip-open{background:#e8f6ea;color:#1f6b33;border-color:#cbe9d0}
+.chip-review{background:#fff0d6;color:#8a5a0a;border-color:#f5dca9}
+.chip-age{background:#ffe8ef;color:#a51e49;border-color:#ffcbd9}
+.card h3{margin:2px 0 0;font-size:1.05rem;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+.card h3 a{color:var(--ink);text-decoration:none}
+.card h3 a:hover{color:var(--accent)}
+.card h3 .arrow{display:inline-block;font-size:.82em;color:var(--muted);transition:transform .15s,color .15s}
+.card h3 a:hover .arrow{transform:translate(2px,-2px);color:var(--accent)}
+.card-desc{margin:0;flex:1;color:var(--ink-2);font-size:.89rem;line-height:1.62}
+.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.card-note{margin:0;font-size:.78rem;color:var(--muted)}
+.deep{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+.deep code{padding:5px 8px;border-radius:8px;background:#f4f0e8;border:1px solid var(--line);color:var(--ink-2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;word-break:break-all}
+
+.empty{margin:8px 0 0;padding:38px 16px;text-align:center;color:var(--muted);font-size:.92rem;background:rgba(255,255,255,.55);border:1px dashed var(--line);border-radius:18px}
+.noscript{margin:20px 0;padding:14px 16px;border-radius:12px;background:#fdf3e3;border:1px solid #f1dfc4;color:#7a5a30;font-size:.9rem}
+
+/* ── Footer ── */
+footer{margin-top:52px;padding:26px 0 40px;border-top:1px solid var(--line);background:#fffaf2}
+.footer-inner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.84rem}
+.footer-links{display:flex;flex-wrap:wrap;gap:14px}
+footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid #d9d0c0;transition:color .15s,border-color .15s}
+footer a:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ── Toast ── */
+.toast{position:fixed;left:50%;bottom:22px;z-index:50;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:.86rem;text-align:center;box-shadow:0 16px 32px -12px rgba(15,23,42,.55);opacity:0;transform:translate(-50%,14px);pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.toast.is-visible{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:640px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:760px){
+  .featured-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:960px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .card{padding:20px}
+}
+@media(max-width:520px){
+  .hero{padding-top:22px}
+  .hero-top{margin-bottom:26px}
+  .hero-top-link{font-size:.78rem;padding:6px 10px}
+  .feat{padding:22px;min-height:0;border-radius:20px}
+  .feat h3{font-size:1.35rem}
+  .btn{padding:10px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.001ms !important;animation-duration:.001ms !important}
+  .card:hover,.btn:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#projects">프로젝트 목록으로 건너뛰기</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div class="brand"><span class="logo-mark" aria-hidden="true">y</span><span>yoon2dev</span></div>
+      <a class="hero-top-link" href="https://github.com/yoon2dev" target="_blank" rel="noopener noreferrer">github.com/yoon2dev ↗</a>
+    </div>
+    <h1>직접 만든 <span class="hl">웹게임·로블록스 게임·앱</span> 모음</h1>
+    <p class="lead">브라우저에서 바로 즐기는 웹게임부터 로블록스 공개 게임, 토스 미니앱과 안드로이드 앱까지 한곳에 모았어요.</p>
+    <ul class="stats" id="stats" aria-label="프로젝트 요약"></ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="featured" aria-labelledby="featured-title">
+    <div class="section-head">
+      <h2 id="featured-title">추천</h2>
+      <p>가장 먼저 열어 볼 만한 프로젝트</p>
+    </div>
+    <div class="featured-grid">
+      <article class="feat feat-tower">
+        <span class="eyebrow">추천 · 웹게임 + 로블록스</span>
+        <h3>원소 기사단 <span style="font-size:.72em;opacity:.72">(웹판 + 로블록스판)</span></h3>
+        <p>기사들이 성을 지키는 3D 협동 타워 디펜스. 브라우저에서 무료 실시간 멀티(<code>?room=</code>)로 바로 즐기고, 로블록스판에서도 만날 수 있어요.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">3D 타워 디펜스</span>
+          <span class="feat-tag">무료 실시간 멀티</span>
+          <span class="feat-tag">최대 10명</span>
+        </div>
+        <div class="feat-actions">
+          <a class="btn btn-dark" href="https://yoon2dev.github.io/wonso-tower/" target="_blank" rel="noopener noreferrer">웹판 바로 열기 ↗</a>
+          <a class="btn btn-light" href="https://www.roblox.com/games/138023299362209" target="_blank" rel="noopener noreferrer">로블록스판 ↗</a>
+        </div>
+      </article>
+
+      <article class="feat feat-uri">
+        <span class="eyebrow">추천 · 웹앱</span>
+        <h3>우리그림 (웹판)</h3>
+        <p>그림을 올려 갤러리에 쌓고, 이어 그리고, 그린 순서를 다시 보는 웹페이지.</p>
+        <div class="feat-tags">
+          <span class="feat-tag">갤러리</span>
+          <span class="feat-tag">이어 그리기</span>
+          <span class="feat-tag">그린 순서 다시 보기</span>
+        </div>
+        <div class="feat-actions">
+          <a class="btn btn-dark" href="https://yun2.web.app" target="_blank" rel="noopener noreferrer">우리그림 열기 ↗</a>
+          <a class="btn btn-light" href="https://yoon2dev.github.io/uri-drawing/" target="_blank" rel="noopener noreferrer">소개 · 개인정보 방침</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-title">
+    <div class="section-head">
+      <h2 id="projects-title">전체 프로젝트</h2>
+      <p id="result-count" aria-live="polite"></p>
+    </div>
+
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="카테고리 필터" id="tabs"></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path></svg>
+        <label class="sr-only" for="q">프로젝트 검색</label>
+        <input id="q" type="search" placeholder="프로젝트 검색 (예: 기사단, 낚시, 뷰어)" autocomplete="off" enterkeyhint="search">
+      </div>
+    </div>
+
+    <p class="notice" id="roblox-note">
+      <span aria-hidden="true">ℹ️</span>
+      <span><b>로블록스 게임 안내</b> — 일부 게임은 현재 16+ 설정으로, 전체 연령 전환 예정</span>
+    </p>
+
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>검색 결과가 없습니다. 다른 검색어나 카테고리를 골라 보세요.</p>
+
+    <noscript>
+      <p class="noscript">자바스크립트가 꺼져 있어 목록을 표시할 수 없어요. 전체 목록은 <a href="PORTFOLIO.md">PORTFOLIO.md</a>에서 볼 수 있습니다.</p>
+    </noscript>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© <span id="year">2027</span> yoon2dev · 직접 만든 웹게임·로블록스 게임·앱 모음</span>
+    <nav class="footer-links" aria-label="바깥 링크">
+      <a href="PORTFOLIO.md">PORTFOLIO.md</a>
+      <a href="https://github.com/yoon2dev" target="_blank" rel="noopener noreferrer">github.com/yoon2dev ↗</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CATS = [
+    { key: 'all', label: '전체' },
+    { key: 'web', label: '웹게임·웹앱' },
+    { key: 'roblox', label: '로블록스' },
+    { key: 'toss', label: '토스 미니앱' },
+    { key: 'onestore', label: '원스토어' }
+  ];
+
+  var ROBLOX_GAMES = [
+    ['햇살마을 미스터리', '113326883440788', '역할을 뽑아 범인을 찾는 탐정 게임'],
+    ['와글와글 들판 대작전', '137600197420378', '최대 10명이 장난감 폭탄과 동물 떼를 막는 1인칭 협동 게임'],
+    ['원소 기사단', '138023299362209', '기사 최대 10명이 성을 지키는 협동 타워 디펜스'],
+    ['점프맵', '114610369934987', '장애물 30단계를 넘는 점프맵'],
+    ['반짝 과자 카트', '73987558860018', '간식 아이템을 쓰는 6대 카트 경주'],
+    ['애견병원 역할놀이', '73446658407264', '강아지를 돌보는 병원 역할놀이'],
+    ['번쩍 아레나', '98484382721601', '장난감 로봇들이 겨루는 빠른 1인칭 아레나 (최대 8명)'],
+    ['구름 비행대', '111186853154111', '장난감 비행기로 나는 3인칭 협동 비행 슈팅 (최대 6명)'],
+    ['조립 로봇 대전', '132690925854159', '부품을 갈아 끼운 로봇으로 하는 4대4 대전'],
+    ['말랑 도장 대결', '137919843790344', '옆모습 카메라로 보는 1대1 격투 (도장 깨기·대련·연습장)'],
+    ['바삭바삭 토스트 가게', '90814032758630', '동물 손님에게 토스트를 만들어 주는 협동 요리 (최대 6명)'],
+    ['치유사 행진', '118121606502446', '공격을 못 하는 힐러가 되어 우리 병사를 살리는 공성전'],
+    ['꼭꼭 변신 숨바꼭질', '121205535214707', '물건으로 변신하는 숨바꼭질 (최대 12명, 맵 3개)'],
+    ['반짝 낚시 섬', '98736389589679', '물고기 78종을 만나고 모으는 섬 (최대 12명)'],
+    ['말랑 놀이공원', '124537275256164', '놀이기구를 놓고 롤러코스터를 만드는 공원 꾸미기'],
+    ['통통 채소 친구', '112468031191535', '채소를 키우고 뽑아 친구로 만드는 게임 (채소 29종)']
+  ];
+
+  var PROJECTS = [
+    {
+      cat: 'web',
+      chips: [['웹게임·웹앱', 'web'], ['공개', 'open']],
+      title: '원소 기사단 (웹판)',
+      desc: '기사들이 성을 지키는 3D 협동 타워 디펜스 · 무료 실시간 멀티(?room=)',
+      url: 'https://yoon2dev.github.io/wonso-tower/',
+      cta: '웹판 바로 열기',
+      extra: [{ label: '로블록스판', url: 'https://www.roblox.com/games/138023299362209' }],
+      keywords: '원소 기사단 타워 디펜스 3d 멀티 협동 로블록스'
+    },
+    {
+      cat: 'web',
+      chips: [['웹게임·웹앱', 'web'], ['공개', 'open']],
+      title: '우리그림 웹판',
+      desc: '그림을 올려 갤러리에 쌓고 이어 그리며 그린 순서를 다시 보는 웹페이지',
+      url: 'https://yun2.web.app',
+      cta: '우리그림 열기',
+      keywords: '우리그림 그림 갤러리 이어그리기 웹앱'
+    },
+    {
+      cat: 'web',
+      chips: [['웹게임·웹앱', 'web'], ['공개', 'open']],
+      title: '우리그림 소개 · 개인정보 방침',
+      desc: '우리그림 앱 소개와 개인정보처리방침을 볼 수 있는 페이지',
+      url: 'https://yoon2dev.github.io/uri-drawing/',
+      cta: '페이지 열기',
+      keywords: '우리그림 소개 개인정보 방침'
+    },
+    {
+      cat: 'web',
+      chips: [['웹게임·웹앱', 'web'], ['공개', 'open']],
+      title: '순천 투어',
+      desc: '순천대 견학 + 순천 관광 연계 대시보드 (GitHub)',
+      url: 'https://github.com/yoon2dev/suncheon-tour',
+      cta: 'GitHub에서 보기',
+      keywords: '순천 투어 순천대 견학 관광 대시보드'
+    }
+  ];
+
+  ROBLOX_GAMES.forEach(function (g) {
+    PROJECTS.push({
+      cat: 'roblox',
+      chips: [['로블록스 · 공개', 'roblox']],
+      title: g[0],
+      desc: g[2],
+      url: 'https://www.roblox.com/games/' + g[1],
+      cta: '로블록스에서 열기',
+      keywords: '로블록스 ' + g[0]
+    });
+  });
+
+  PROJECTS.push(
+    {
+      cat: 'toss',
+      chips: [['토스 미니앱', 'toss'], ['공개', 'open'], ['만 19세 이상', 'age']],
+      title: '우리그림',
+      desc: '펜·레이어·불러오기가 있는 그림 그리기 미니앱',
+      deep: 'intoss://uri-drawing',
+      notes: ['링크를 복사하거나 토스 앱에서 ‘우리그림’을 검색해 열어요. 만 19세 이상만 이용할 수 있어요.'],
+      keywords: '토스 미니앱 우리그림 그림 그리기 intoss'
+    },
+    {
+      cat: 'toss',
+      chips: [['토스 미니앱', 'toss'], ['심사중', 'review']],
+      title: '윤이 HWP·PDF 뷰어',
+      desc: '한글 문서를 원본 배치대로 보여 주는 뷰어',
+      deep: 'intoss://yun-hwp-viewer',
+      notes: ['심사중인 미니앱이에요. 승인 후 토스 앱에서 ‘윤이 HWP·PDF 뷰어’를 검색해 열 수 있어요.'],
+      keywords: '토스 미니앱 윤이 hwp pdf 뷰어 한글 intoss'
+    },
+    {
+      cat: 'onestore',
+      chips: [['원스토어 · 안드로이드', 'onestore'], ['심사중', 'review']],
+      title: '우리그림 1.0',
+      desc: '안드로이드용 그림 그리기 앱',
+      note: '원스토어 출시 심사 중',
+      keywords: '원스토어 안드로이드 우리그림 그림 그리기'
+    },
+    {
+      cat: 'onestore',
+      chips: [['원스토어 · 안드로이드', 'onestore'], ['심사중', 'review']],
+      title: '2주 캘린더',
+      desc: '2주 단위 캘린더 앱',
+      note: '원스토어 출시 심사 중',
+      keywords: '원스토어 안드로이드 2주 캘린더 달력'
+    },
+    {
+      cat: 'onestore',
+      chips: [['원스토어 · 안드로이드', 'onestore'], ['심사중', 'review']],
+      title: '윤이 HWP·PDF 뷰어 3.9',
+      desc: '한글 문서를 원본 배치대로 보여 주고 PDF와 비교하는 뷰어',
+      note: '원스토어 출시 심사 중',
+      keywords: '원스토어 안드로이드 윤이 hwp pdf 뷰어 한글'
+    }
+  );
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function chipHtml(c) {
+    return '<span class="chip chip-' + c[1] + '">' + esc(c[0]) + '</span>';
+  }
+
+  function cardHtml(p) {
+    var h = [];
+    h.push('<article class="card" data-cat="' + p.cat + '">');
+    h.push('<div class="chips">' + p.chips.map(chipHtml).join('') + '</div>');
+
+    if (p.url) {
+      h.push('<h3><a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.title) + ' <span class="arrow" aria-hidden="true">↗</span></a></h3>');
+    } else {
+      h.push('<h3>' + esc(p.title) + '</h3>');
+    }
+
+    h.push('<p class="card-desc">' + esc(p.desc) + '</p>');
+
+    if (p.deep) {
+      h.push('<div class="deep"><code>' + esc(p.deep) + '</code>');
+      h.push('<button type="button" class="btn btn-outline btn-sm" data-copy="' + esc(p.deep) + '">링크 복사</button></div>');
+    }
+
+    if (p.url) {
+      h.push('<div class="card-actions">');
+      h.push('<a class="btn btn-dark btn-sm" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.cta) + ' ↗</a>');
+      if (p.extra) {
+        p.extra.forEach(function (e) {
+          h.push('<a class="btn btn-outline btn-sm" href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc(e.label) + ' ↗</a>');
+        });
+      }
+      h.push('</div>');
+    }
+
+    if (p.notes) {
+      p.notes.forEach(function (n) {
+        h.push('<p class="card-note">' + esc(n) + '</p>');
+      });
+    }
+    if (p.note) {
+      h.push('<p class="card-note">' + esc(p.note) + '</p>');
+    }
+
+    h.push('</article>');
+    return h.join('');
+  }
+
+  var state = { cat: 'all', q: '' };
+  var CAT_LABEL = { web: '웹게임·웹앱', roblox: '로블록스', toss: '토스 미니앱', onestore: '원스토어 안드로이드' };
+  var tabsEl = document.getElementById('tabs');
+  var gridEl = document.getElementById('grid');
+  var emptyEl = document.getElementById('empty');
+  var countEl = document.getElementById('result-count');
+  var noteEl = document.getElementById('roblox-note');
+  var statsEl = document.getElementById('stats');
+  var qEl = document.getElementById('q');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+
+  function countOf(cat) {
+    if (cat === 'all') return PROJECTS.length;
+    return PROJECTS.filter(function (p) { return p.cat === cat; }).length;
+  }
+
+  // Tabs
+  tabsEl.innerHTML = CATS.map(function (c) {
+    var active = c.key === state.cat;
+    return '<button type="button" class="tab' + (active ? ' is-active' : '') + '" role="tab" aria-selected="' + active + '" data-cat="' + c.key + '">' +
+      esc(c.label) + ' <span class="tab-count">' + countOf(c.key) + '</span></button>';
+  }).join('');
+
+  // Hero stats
+  var statItems = [
+    [PROJECTS.length, '공개 프로젝트'],
+    [countOf('roblox'), '로블록스 게임'],
+    [countOf('web'), '웹게임·웹앱'],
+    [countOf('toss') + countOf('onestore'), '토스·원스토어 앱']
+  ];
+  statsEl.innerHTML = statItems.map(function (s) {
+    return '<li class="stat"><b>' + s[0] + '</b><span>' + esc(s[1]) + '</span></li>';
+  }).join('');
+
+  function matches(p) {
+    if (state.cat !== 'all' && p.cat !== state.cat) return false;
+    if (!state.q) return true;
+    var hay = [p.title, p.desc, p.keywords || '', CAT_LABEL[p.cat] || '', p.deep || ''].join(' ').toLowerCase();
+    var tokens = state.q.split(/\s+/).filter(Boolean);
+    return tokens.every(function (t) { return hay.indexOf(t) !== -1; });
+  }
+
+  function render() {
+    var list = PROJECTS.filter(matches);
+    gridEl.innerHTML = list.map(cardHtml).join('');
+    emptyEl.hidden = list.length > 0;
+    countEl.textContent = list.length === PROJECTS.length
+      ? '전체 ' + PROJECTS.length + '개'
+      : list.length + '개 표시 중 · 전체 ' + PROJECTS.length + '개';
+    noteEl.hidden = !(state.cat === 'all' || state.cat === 'roblox');
+    Array.prototype.forEach.call(tabsEl.querySelectorAll('.tab'), function (t) {
+      var on = t.getAttribute('data-cat') === state.cat;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+
+  tabsEl.addEventListener('click', function (e) {
+    var t = e.target.closest('.tab');
+    if (!t) return;
+    state.cat = t.getAttribute('data-cat');
+    render();
+  });
+
+  // Left/right arrow keys move between tabs
+  tabsEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = Array.prototype.slice.call(tabsEl.querySelectorAll('.tab'));
+    var i = tabs.indexOf(document.activeElement);
+    if (i === -1) return;
+    e.preventDefault();
+    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    next.focus();
+    state.cat = next.getAttribute('data-cat');
+    render();
+  });
+
+  qEl.addEventListener('input', function () {
+    state.q = qEl.value.trim().toLowerCase();
+    render();
+  });
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-visible'); }, 2400);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  gridEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    var text = btn.getAttribute('data-copy');
+    var done = function (ok) {
+      if (ok) showToast('링크를 복사했어요 · ' + text);
+      else showToast('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+  render();
+})();
+</script>
+</body>
+</html>
